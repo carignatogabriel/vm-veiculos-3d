@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#101216" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101216'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='900' font-style='italic' text-anchor='middle' fill='%23e8b341' font-family='Arial'%3EVM%3C/text%3E%3C/svg%3E" />
+<title>VM Veículos 3D</title>
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<header class="top">
+  <div class="brand"><b>VM</b> Veículos <span>Modelo 3D · terreno 11/13 × 25 m · térreo + 3 pav. + cobertura</span></div>
+</header>
+
+<button id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="panel"><i></i><i></i><i></i></button>
+
+<nav class="panel open" id="panel">
+  <button id="present" class="cta">▶ Apresentação · 1 min</button>
+  <div class="group">
+    <h4>Vista</h4>
+    <div class="row">
+      <button data-view="fachada" class="on">Loja · 13 m</button>
+      <button data-view="entrada">Entrada · 11 m</button>
+      <button data-view="iso">3D</button>
+      <button data-view="planta">Planta</button>
+      <button data-view="terreno">Terreno</button>
+      <button data-view="walk">Caminhar</button>
+    </div>
+  </div>
+  <div class="group">
+    <h4>Pavimento</h4>
+    <div class="row" id="floors"></div>
+  </div>
+  <div class="group">
+    <h4>Luz</h4>
+    <div class="row">
+      <button data-light="day" class="on">Dia</button>
+      <button data-light="night">Noite</button>
+    </div>
+  </div>
+  <div class="group">
+    <h4>Corte (estilo Revit)</h4>
+    <label class="chk"><input type="checkbox" id="cut" checked /> Ocultar o que está acima</label>
+    <label class="chk"><input type="checkbox" id="dims" checked /> Mostrar cotas nos ambientes</label>
+  </div>
+  <p class="credits">Carro: Ferrari 458 Italia · vicent091036 · CC-BY 4.0 (via three.js). Texturas e céu: Poly Haven · CC0.</p>
+</nav>
+
+<div id="fade"></div>
+<div id="presbar"><i></i></div>
+<button id="presstop">✕ Parar apresentação</button>
+<div id="caption" class="caption"></div>
+<div id="tip" class="tip"></div>
+<div id="labels"></div>
+<div class="help" id="help">Arraste: girar · Scroll: zoom · Botão direito: mover · Passe o mouse num ambiente: medidas</div>
+<div id="joy"><div id="knob"></div></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
