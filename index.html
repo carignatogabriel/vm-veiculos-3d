@@ -12,17 +12,18 @@
 <canvas id="c"></canvas>
 
 <header class="top">
-  <div class="brand"><b>VM</b> Veículos <span>Modelo 3D · terreno 11/13 × 25 m · térreo + 3 pav. + cobertura</span></div>
+  <div class="brand"><b>VM</b> Veículos <span>Modelo 3D · matrícula 67.124 · 275 m² · térreo + 3 pav. + cobertura</span></div>
 </header>
 
 <button id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="panel"><i></i><i></i><i></i></button>
 
 <nav class="panel open" id="panel">
   <button id="present" class="cta">▶ Apresentação · 1 min</button>
+  <button id="coverbtn" class="cta cover-cta">▣ Capa de revista 3D</button>
   <div class="group">
     <h4>Vista</h4>
     <div class="row">
-      <button data-view="fachada" class="on">Loja · 13 m</button>
+      <button data-view="fachada" class="on">Loja · 15 m</button>
       <button data-view="entrada">Entrada · 11 m</button>
       <button data-view="iso">3D</button>
       <button data-view="planta">Planta</button>
@@ -45,10 +46,26 @@
     <h4>Corte (estilo Revit)</h4>
     <label class="chk"><input type="checkbox" id="cut" checked /> Ocultar o que está acima</label>
     <label class="chk"><input type="checkbox" id="dims" checked /> Mostrar cotas nos ambientes</label>
+    <label class="chk"><input type="checkbox" id="walldims" checked /> Cotar todas as paredes</label>
   </div>
   <p class="credits">Carro: Ferrari 458 Italia · vicent091036 · CC-BY 4.0 (via three.js). Texturas e céu: Poly Haven · CC0.</p>
 </nav>
 
+<div id="cover" aria-hidden="true">
+  <div class="cv-top"><span>EDIÇÃO ESPECIAL</span><span>Nº 01 · DEZEMBRO 2026</span></div>
+  <div class="cv-left">
+    <h2>275&nbsp;m²<br>e um prédio<br><em>inteiro</em></h2>
+    <p>Como a matrícula 67.124 virou loja, 12 apartamentos e lazer na cobertura</p>
+  </div>
+  <ul class="cv-lines">
+    <li><b>FACHADAS</b> granito preto absoluto e branco</li>
+    <li><b>LATERAIS</b> tijolo à vista</li>
+    <li><b>PISOS</b> porcelanato polido</li>
+    <li><b>COBERTURA</b> 3 churrasqueiras sob telhado de uma água</li>
+  </ul>
+  <div class="cv-bar"><i></i><span>carignatogabriel.github.io/vm-veiculos-3d</span></div>
+  <button id="coverclose">✕ Fechar capa</button>
+</div>
 <div id="fade"></div>
 <div id="presbar"><i></i></div>
 <button id="presstop">✕ Parar apresentação</button>

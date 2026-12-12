@@ -84,3 +84,26 @@ body.presenting #presstop{display:block;position:fixed;right:calc(14px + var(--s
 body.presenting .caption{display:block;position:fixed;left:50%;bottom:calc(7vh + var(--sa-b));transform:translateX(-50%);z-index:9;max-width:min(92vw,900px);text-align:center;padding:12px 24px;border-radius:14px;background:rgba(10,12,16,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(232,179,65,.5);font-size:clamp(15px,1.6vw + 8px,26px);font-weight:600;letter-spacing:.2px;opacity:0;transition:opacity .6s}
 body.presenting .caption.show{opacity:1}
 body.presenting .panel,body.presenting #menu,body.presenting .help,body.presenting .brand span{display:none!important}
+
+/* ----- cotas de todas as paredes ----- */
+.wl{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#0b0c0f;font:800 12px/1 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:2px 5px;border:1.5px solid #0b0c0f;border-radius:3px;white-space:nowrap;opacity:0;transition:opacity .25s;will-change:left,top;box-shadow:0 0 0 1px rgba(232,179,65,.9)}
+.wl.show{opacity:1}
+
+/* ----- capa de revista ----- */
+.cover-cta{margin-top:6px;background:linear-gradient(135deg,#f4efe4,#d9d2c1)}
+#cover{display:none;position:fixed;inset:0;z-index:7;pointer-events:none;color:#f4efe4;font-family:Georgia,"Times New Roman",serif;
+  background:linear-gradient(180deg,rgba(6,9,16,.55) 0,rgba(6,9,16,0) 22%,rgba(6,9,16,0) 55%,rgba(6,9,16,.82) 100%),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%)}
+body.cover #cover{display:block}
+body.cover .panel,body.cover .top,body.cover #menu,body.cover .help,body.cover #tip{display:none!important}
+.cv-top{position:absolute;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);top:clamp(12px,2.2vw,30px);display:flex;justify-content:space-between;font:600 clamp(10px,1vw,14px)/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.28em;color:#e8b341}
+.cv-left{position:absolute;left:clamp(16px,3vw,48px);bottom:clamp(54px,7vw,96px);max-width:min(46vw,640px)}
+.cv-left h2{margin:0;font-size:clamp(34px,6.2vw,92px);line-height:.95;font-weight:700;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.cv-left h2 em{color:#e8b341}
+.cv-left p{margin:.8em 0 0;font:500 clamp(12px,1.3vw,19px)/1.35 "Segoe UI",system-ui,sans-serif;max-width:30em;color:#e9e4d6}
+.cv-lines{position:absolute;right:clamp(16px,3vw,48px);bottom:clamp(54px,7vw,96px);margin:0;padding:0;list-style:none;text-align:right;font:500 clamp(11px,1.15vw,17px)/1.4 "Segoe UI",system-ui,sans-serif;max-width:min(30vw,360px)}
+.cv-lines li{margin:.6em 0;color:#e9e4d6}
+.cv-lines b{display:block;color:#e8b341;letter-spacing:.2em;font-size:.82em}
+.cv-bar{position:absolute;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);bottom:clamp(14px,2vw,26px);display:flex;align-items:center;gap:14px;font:500 clamp(10px,.95vw,13px)/1 "Segoe UI",system-ui,sans-serif;color:#cfc9ba}
+.cv-bar i{display:block;width:118px;height:30px;background:repeating-linear-gradient(90deg,#f4efe4 0 2px,transparent 2px 4px,#f4efe4 4px 5px,transparent 5px 8px,#f4efe4 8px 11px,transparent 11px 12px)}
+#coverclose{position:absolute;right:clamp(12px,2vw,28px);top:clamp(34px,4.4vw,60px);pointer-events:auto;background:rgba(10,12,18,.7);border-color:rgba(232,179,65,.6);color:#e8b341;font-family:"Segoe UI",system-ui,sans-serif}
+@media (max-width:720px){.cv-left{max-width:62vw}.cv-lines{display:none}}

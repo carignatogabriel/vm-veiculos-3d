@@ -101,7 +101,7 @@ export function wall(g, a, b, { t = .15, y0, h, mat = M.wall, open = [], dim = t
   const hTop = h - ((epsCount++ % 23) + 1) * .0004;     // topos em alturas ligeiramente diferentes: sem brigas de profundidade
   const piece = (s0, s1, ya, yb, m) => {
     if (s1 - s0 < 1e-3 || yb - ya < 1e-3) return;
-    box(sub, (s0 + s1) / 2, y0 + (ya + yb) / 2, 0, s1 - s0, yb - ya, t, m);
+    box(sub, (s0 + s1) / 2, y0 + (ya + yb) / 2, 0, s1 - s0, yb - ya, t, m, !m.transparent);
   };
   let s = 0;
   for (const op of [...open].sort((p, r) => p.s0 - r.s0)) {
@@ -148,6 +148,7 @@ function doorSet(sub, op, y0, t, toL, wallMat) {
 /* ====== junta tudo por material: poucos desenhos por quadro ====== */
 export function mergeStatic(group) {
   group.updateMatrixWorld(true);
+  const inv = group.matrixWorld.clone().invert();            // as malhas voltam ao grupo: bake relativo a ele (o pai pode estar girado)
   const buckets = new Map();
   group.traverse((o) => {
     if (!o.isMesh) return;
@@ -157,7 +158,7 @@ export function mergeStatic(group) {
     let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     for (const name of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(name)) geo.deleteAttribute(name);
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
-    geo.applyMatrix4(o.matrixWorld);
+    geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
     b.geos.push(geo);
   });
   group.clear();
