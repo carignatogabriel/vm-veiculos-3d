@@ -94,7 +94,7 @@ export const setWallSink = (arr) => { wallSink = arr; };
 /** a,b = [x,z]; open: {s0,s1,y0,y1,type:'window'|'glass'|'door'|'void', toward:[dx,dz], curtain:[nx,nz], leaf:'main'|...} (s medido de a para b) */
 export function wall(g, a, b, { t = .15, y0, h, mat = M.wall, open = [], dim = true }) {
   const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
-  if (wallSink && dim) wallSink.push({ a: [...a], b: [...b], len, t, y0, h, open: open.filter((o) => o.type !== 'void').map((o) => ({ s0: o.s0, s1: o.s1, type: o.type, y0: o.y0, y1: o.y1 })) });
+  if (wallSink && dim) wallSink.push({ a: [...a], b: [...b], len, t, y0, h, open: open.filter((o) => o.type !== 'void').map((o) => ({ s0: o.s0, s1: o.s1, type: o.type, y0: o.y0, y1: o.y1, toward: o.toward || null })) });
   const ang = Math.atan2(-uz, ux), ca = Math.cos(ang), sa = Math.sin(ang);
   const sub = new THREE.Group(); sub.position.set(a[0], 0, a[1]); sub.rotation.y = ang; g.add(sub);   // eixo local x = direção da parede
   const toL = (v) => [v[0] * ca - v[1] * sa, v[0] * sa + v[1] * ca];                                     // vetor do mundo → local

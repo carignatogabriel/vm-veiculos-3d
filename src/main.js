@@ -671,4 +671,4 @@ goView('fachada', true); helpEl.classList.remove('gone');
 // os atalhos valem só na carga: limpa a URL para que atualizar a página sempre comece na fachada
 if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 requestAnimationFrame(loop);
-window.__app = { camera, controls, scene, goView, rooms, renderer, INFO, B, toW, get pr() { return pr; } };
+window.__app = { camera, controls, scene, goView, rooms, renderer, INFO, B, toW, dimWalls: getDimWalls(), THETA, LOT, get pr() { return pr; } };

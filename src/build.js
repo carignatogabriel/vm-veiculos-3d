@@ -329,23 +329,34 @@ export function buildBuilding() {
     for (let i = 0; i < 4; i++) prism(g, [lot[i], lot[(i + 1) % 4], Sin[(i + 1) % 4], Sin[i]], yD, .95, i % 2 === 0 ? M.graniteWhite : M.brickExp);
     floorPoly(g, Sin, yD + .02, M.tileStore);
     for (const [xa, za, xb, zb] of [[xc + .05, zs0, xc + c / 2, zs0], [xc + .05, zs1 - .3, xc + c / 2, zs1 - .3], [xc + .05, zs0, xc + .05, zs1 - .3], [xc + c / 2, zs0, xc + c / 2, zs1 - .3]]) beam(g, [xa, yD + 1.0, za], [xb, yD + 1.0, zb], .05, .05, M.frame, false);
-    // telhado de uma caída: cai para a rua da loja (+z); plano único apoiado em pilares e terças
-    const zmin = Math.min(...lot.map((p) => p[1])), zmax = Math.max(...lot.map((p) => p[1])), yHi = yD + 4.3, yLo = yD + 3.1;
+    // telhado de UMA ÁGUA em zinco preto: construído no referencial da RUA (o grupo gira contra o prédio), cai para a rua da loja;
+    // pilares e terças só existem onde há lote (interseção com o polígono), nada fica fora da divisa
+    const RW = new THREE.Group(); RW.rotation.y = -THETA; g.add(RW);
+    const Wp = WORLD_LOT, zmin = Math.min(...Wp.map((p) => p[1])), zmax = Math.max(...Wp.map((p) => p[1])), yHi = yD + 4.3, yLo = yD + 3.1;
     const yR = (z) => yHi - (yHi - yLo) * (z - zmin) / (zmax - zmin);
-    const N = 8;
+    const spanAt = (z) => {
+      const xs = [];
+      for (let i = 0; i < 4; i++) { const a = Wp[i], b = Wp[(i + 1) % 4]; if ((a[1] - z) * (b[1] - z) <= 0 && a[1] !== b[1]) xs.push(a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])); }
+      return [Math.min(...xs), Math.max(...xs)];
+    };
+    const N = 8, chain = { l: [], r: [] }, stations = [];
     for (let i = 0; i < N; i++) {
-      const z = zmin + 1.2 + i * ((zmax - zmin - 2.4) / (N - 1)), xl = bxL(z) + pr + .1, xr = bxR(z) - pr - .1, yt = yR(z) - .14;
-      for (const x of [xl, xr]) box(g, x, yD + (yt - yD) / 2 + .02, z, .13, yt - yD, .13, M.dark);
-      beam(g, [bxL(z), yt, z], [bxR(z), yt, z], .1, .16, M.dark);
+      const z = zmin + 1.3 + i * ((zmax - zmin - 2.6) / (N - 1)), [x0, x1] = spanAt(z), yt = yR(z) - .14;
+      stations.push({ z, x0, x1, yt });
+      if (x1 - x0 < 3) continue;
+      const xl = x0 + pr + .14, xr = x1 - pr - .14;
+      for (const x of [xl, xr]) box(RW, x, yD + (yt - yD) / 2 + .02, z, .13, yt - yD, .13, M.dark);
+      beam(RW, [x0 + pr, yt, z], [x1 - pr, yt, z], .1, .16, M.dark);
+      chain.l.push([xl, yt, z]); chain.r.push([xr, yt, z]);
     }
-    for (const [fn, sdn] of [[bxL, -1], [bxR, 1]]) beam(g, [fn(zmin + 1.2), yR(zmin + 1.2) - .14, zmin + 1.2], [fn(zmax - 1.2), yR(zmax - 1.2) - .14, zmax - 1.2], .12, .16, M.dark);
+    for (const ch of [chain.l, chain.r]) for (let i = 0; i + 1 < ch.length; i++) beam(RW, ch[i], ch[i + 1], .12, .16, M.dark);
     const pos = [], uv = [], idx = [];
-    lot.forEach((p) => { pos.push(p[0], yR(p[1]) + .02, p[1]); uv.push(p[0], p[1]); });
+    Wp.forEach((p) => { pos.push(p[0], yR(p[1]) + .02, p[1]); uv.push(p[0], p[1]); });
     idx.push(0, 1, 2, 0, 2, 3);
     const roofGeo = new THREE.BufferGeometry();
     roofGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); roofGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     roofGeo.setIndex(idx); roofGeo.computeVertexNormals();
-    const rm = new THREE.Mesh(roofGeo, M.zinc); rm.castShadow = true; rm.receiveShadow = true; g.add(rm);
+    const rm = new THREE.Mesh(roofGeo, M.zinc); rm.castShadow = true; rm.receiveShadow = true; RW.add(rm);
 
     // churrasqueiras (3) + pia, na lateral direita
     const rx = (z) => bxR(z) - pr - .4;
@@ -374,7 +385,7 @@ export function buildBuilding() {
       }
     }
     for (const [x, z] of [[bxL(7) + 1.0, 7], [bxR(9) - 1.0, 9.0], [xc - 1, -zs0 * 0 - 2]]) { const p = F.plant(1.5); p.position.set(x, yD + .02, z); g.add(p); }
-    for (let i = 0; i < 8; i++) { const z = zmin + 2 + i * 3.1; box(g, 0, yR(z) - .45, z, .35, .05, .35, M.lamp, false); }
+    for (const st of stations) if (st.x1 - st.x0 > 3) box(RW, (st.x0 + st.x1) / 2, st.yt - .3, st.z, .35, .05, .35, M.lamp, false);
     polyRoom('Área de lazer', 4, Sin, yD + .06, 'Cobertura · telhado de zinco preto, uma água', 'lazer');
     rectRoom('Churrasqueiras (3) + pia', 4, rx(zq[0]) - 1.7, rx(zq[0]) + .5, zq[0] - 1, zq[5] + 1, yD + .09, 'Cobertura · lazer', 'churrasqueira');
   }
