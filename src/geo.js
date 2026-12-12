@@ -86,45 +86,63 @@ export function curtainSet(grp, A, B, yb, yt, n) {
   beam(grp, [A[0] - dx * .02, yt + .05, A[1] - dz * .02], [B[0] + dx * .02, yt + .05, B[1] + dz * .02], .025, .025, M.steel, false);
 }
 
-/* ====== parede reta com aberturas ====== */
+/* ====== parede reta com aberturas (qualquer ângulo em planta) ====== */
 let epsCount = 0;
-/** a,b = [x,z]; open: {s0,s1,y0,y1,type:'window'|'glass'|'door'|'void', toward:[dx,dz]} (s medido de a para b) */
-export function wall(g, a, b, { t = .15, y0, h, mat = M.wall, open = [] }) {
+let wallSink = null;
+/** registra cada parede criada (para as cotas): passe um array, ou null para parar */
+export const setWallSink = (arr) => { wallSink = arr; };
+/** a,b = [x,z]; open: {s0,s1,y0,y1,type:'window'|'glass'|'door'|'void', toward:[dx,dz], curtain:[nx,nz], leaf:'main'|...} (s medido de a para b) */
+export function wall(g, a, b, { t = .15, y0, h, mat = M.wall, open = [], dim = true }) {
   const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
-  const alongX = Math.abs(dx) > Math.abs(dz);
+  if (wallSink && dim) wallSink.push({ a: [...a], b: [...b], len, t, y0, h, open: open.filter((o) => o.type !== 'void').map((o) => ({ s0: o.s0, s1: o.s1, type: o.type, y0: o.y0, y1: o.y1 })) });
+  const ang = Math.atan2(-uz, ux), ca = Math.cos(ang), sa = Math.sin(ang);
+  const sub = new THREE.Group(); sub.position.set(a[0], 0, a[1]); sub.rotation.y = ang; g.add(sub);   // eixo local x = direção da parede
+  const toL = (v) => [v[0] * ca - v[1] * sa, v[0] * sa + v[1] * ca];                                     // vetor do mundo → local
   const hTop = h - ((epsCount++ % 23) + 1) * .0004;     // topos em alturas ligeiramente diferentes: sem brigas de profundidade
   const piece = (s0, s1, ya, yb, m) => {
     if (s1 - s0 < 1e-3 || yb - ya < 1e-3) return;
-    const sc = (s0 + s1) / 2, sl = s1 - s0;
-    box(g, a[0] + ux * sc, y0 + (ya + yb) / 2, a[1] + uz * sc, alongX ? sl : t, yb - ya, alongX ? t : sl, m);
+    box(sub, (s0 + s1) / 2, y0 + (ya + yb) / 2, 0, s1 - s0, yb - ya, t, m);
   };
   let s = 0;
   for (const op of [...open].sort((p, r) => p.s0 - r.s0)) {
     piece(s, op.s0, 0, hTop, mat);
     if (op.type !== 'void') { piece(op.s0, op.s1, 0, op.y0, mat); piece(op.s0, op.s1, op.y1, hTop, mat); }
-    const sc = (op.s0 + op.s1) / 2, sl = op.s1 - op.s0, cx = a[0] + ux * sc, cz = a[1] + uz * sc;
+    const sc = (op.s0 + op.s1) / 2, sl = op.s1 - op.s0;
     if (op.type === 'window' || op.type === 'glass') {
       const hh = op.y1 - op.y0, cy = y0 + op.y0 + hh / 2, f = .05;
-      box(g, cx, cy, cz, alongX ? sl : .04, hh, alongX ? .04 : sl, M.glass, false);
-      for (const oy of [-hh / 2, hh / 2]) box(g, cx, cy + oy, cz, alongX ? sl : f * 1.6, f, alongX ? f * 1.6 : sl, M.frame, false);
-      for (const side of [-1, 1]) box(g, cx + (alongX ? side * sl / 2 : 0), cy, cz + (alongX ? 0 : side * sl / 2), f * 1.6, hh, f * 1.6, M.frame, false);
-      if (sl > 1.6) box(g, cx, cy, cz, alongX ? f : f * 1.6, hh, alongX ? f * 1.6 : f, M.frame, false);
+      box(sub, sc, cy, 0, sl, hh, .04, M.glass, false);
+      for (const oy of [-hh / 2, hh / 2]) box(sub, sc, cy + oy, 0, sl, f, f * 1.6, M.frame, false);
+      for (const side of [-1, 1]) box(sub, sc + side * sl / 2, cy, 0, f * 1.6, hh, f * 1.6, M.frame, false);
+      if (sl > 1.6) box(sub, sc, cy, 0, f, hh, f * 1.6, M.frame, false);
     }
     if (op.curtain && (op.type === 'window' || op.type === 'glass')) {         // cortina do lado de dentro
-      const n = op.curtain, off = t / 2 + .08, ext = .1;
-      const A = [a[0] + ux * (op.s0 - ext) + n[0] * off, a[1] + uz * (op.s0 - ext) + n[1] * off], B = [a[0] + ux * (op.s1 + ext) + n[0] * off, a[1] + uz * (op.s1 + ext) + n[1] * off];
-      curtainSet(g, A, B, y0 + (op.type === 'glass' ? .03 : Math.max(.05, op.y0 - .2)), y0 + op.y1 + .16, n);
+      const n = toL(op.curtain), off = t / 2 + .08, ext = .1;
+      const A = [op.s0 - ext + n[0] * off, n[1] * off], B = [op.s1 + ext + n[0] * off, n[1] * off];
+      curtainSet(sub, A, B, y0 + (op.type === 'glass' ? .03 : Math.max(.05, op.y0 - .2)), y0 + op.y1 + .16, n);
     }
-    if (op.type === 'door') {
-      const nx = -uz, nz = ux;
-      const tw = op.toward || [nx, nz];
-      const sw = Math.sign(nx * tw[0] + nz * tw[1]) || 1;
-      const hx = a[0] + ux * op.s0, hz = a[1] + uz * op.s0;
-      box(g, hx + nx * sw * sl / 2, y0 + op.y1 / 2, hz + nz * sw * sl / 2, alongX ? .04 : sl, op.y1, alongX ? sl : .04, M.sage, true);
-    }
+    if (op.type === 'door') doorSet(sub, op, y0, t, toL, mat);
     s = op.s1;
   }
   piece(s, len, 0, hTop, mat);
+}
+
+/** porta completa: batente (2 umbrais + verga), folha entreaberta com maçaneta e soleira */
+function doorSet(sub, op, y0, t, toL, wallMat) {
+  const sl = op.s1 - op.s0, hh = op.y1 - op.y0, f = .045;
+  const tw = op.toward ? toL(op.toward) : [0, 1];
+  const sw = Math.sign(tw[1]) || 1;                                 // lado para onde a folha abre (z local)
+  const leafMat = op.leaf === 'main' ? M.doorMain : M.doorWood;
+  // batente
+  for (const sd of [0, 1]) box(sub, sd ? op.s1 - f / 2 : op.s0 + f / 2, y0 + op.y1 / 2, 0, f, op.y1, t + .03, M.frame, false);
+  box(sub, (op.s0 + op.s1) / 2, y0 + op.y1 - f / 2, 0, sl, f, t + .03, M.frame, false);
+  box(sub, (op.s0 + op.s1) / 2, y0 + .006, 0, sl - f * 2, .012, t + .02, M.steel, false);   // soleira
+  // folha entreaberta (~72°), dobradiça no lado s0
+  const ph = 72 * Math.PI / 180, lw = sl - f * 2 - .01, dirx = Math.cos(ph), dirz = sw * Math.sin(ph);
+  const hx = op.s0 + f, hz = 0, cx = hx + dirx * lw / 2, cz = hz + dirz * lw / 2;
+  const leaf = box(sub, cx, y0 + (op.y1 - .02) / 2, cz, lw, op.y1 - .02, .04, leafMat, true);
+  leaf.rotation.y = Math.atan2(-dirz, dirx);
+  const hxn = hx + dirx * (lw - .08), hzn = hz + dirz * (lw - .08);
+  const knob = box(sub, hxn, y0 + 1.0, hzn + sw * .03 * dirx, .12, .025, .025, M.steel, false); knob.rotation.y = leaf.rotation.y;
 }
 
 /* ====== junta tudo por material: poucos desenhos por quadro ====== */

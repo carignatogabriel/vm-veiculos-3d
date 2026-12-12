@@ -90,8 +90,8 @@ export const MIN_W = 3.0, MIN_L = 6.2;
 /* resultado da busca (tools/plan_search.mjs): posição do eixo do corredor e as três fileiras de cada lateral */
 export const PLAN = {            // 4 apartamentos por andar (2 fileiras por lateral): 6 não cabem com área digna
   xc: -0.67,
-  left: { za: -7.56, l: [8.31, 7.45] },
-  right: { za: -5.81, l: [8.88, 6.0] },
+  left: { za: -8.06, l: [8.57, 7.65] },
+  right: { za: -6.89, l: [8.67, 7.26] },
 };
 
 /** polígono interno (recuado das paredes) usado para testar se um retângulo cabe no lote */

@@ -21,7 +21,9 @@ function tex(name, ts, srgb) {
 /** material PBR completo: ts = tamanho (m) que uma repetição da textura cobre */
 function pbr(name, ts, o = {}) {
   const arm = tex(`${name}_arm`, ts, false);       // R = oclusão · G = rugosidade · B = metal
-  return new THREE.MeshStandardMaterial({
+  const Mat = o.clear != null ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
+  return new Mat({
+    ...(o.clear != null ? { clearcoat: o.clear, clearcoatRoughness: o.clearRough ?? .05 } : {}),
     map: o.flat ? null : tex(`${name}_diff`, ts, true),
     normalMap: tex(`${name}_nor_gl`, ts, false),
     normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1),
@@ -69,7 +71,36 @@ function leafTexture(hue, sat, light, seed) {
 }
 const leafMat = (tx, tint) => { const m = new THREE.MeshStandardMaterial({ map: tx, alphaTest: .42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: .72, metalness: 0, color: tint, envMapIntensity: .8 }); m.userData.noAO = true; return m; };
 
+/** granito polido procedural (grãos de feldspato/mica): preto absoluto ou branco com pintas cinza */
+function graniteTexture(base, specks, seed, density, big) {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  let a = seed; const rnd = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < density; i++) {
+    const x = rnd() * 512, y = rnd() * 512, r = (big ? .6 : .35) + rnd() * (big ? 2.2 : 1.1);
+    g.fillStyle = specks[Math.floor(rnd() * specks.length)];
+    for (const ox of [0, 512, -512]) for (const oy of [0, 512, -512]) {
+      if ((ox && Math.abs(x + ox - 256) > 300) || (oy && Math.abs(y + oy - 256) > 300)) continue;
+      g.beginPath(); g.ellipse(x + ox, y + oy, r, r * (.6 + rnd() * .7), rnd() * 3.14, 0, 6.29); g.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const granite = (tx, ts, color, rough = .1) => { const t = tx.clone(); t.needsUpdate = true; t.repeat.set(1 / ts, 1 / ts); return new THREE.MeshPhysicalMaterial({ map: t, color, roughness: rough, metalness: .05, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.5 }); };
+const TX_BLACK = graniteTexture('#08090b', ['#1b1d22', '#2c2f36', '#050506', '#3a3d46'], 777, 5200, false);
+const TX_WHITE = graniteTexture('#ebe9e3', ['#b9b6ae', '#8c8a85', '#d7d3c9', '#3d3b3a', '#a7a39a'], 4242, 5600, true);
+
 export const M = {
+  /* acabamentos pedidos: granito preto absoluto, granito branco, tijolo à vista, porcelanato polido */
+  graniteBlack: granite(TX_BLACK, 1.2, '#ffffff', .07),
+  graniteWhite: granite(TX_WHITE, 1.2, '#ffffff', .12),
+  brickExp: pbr('red_brick_03', 1.4, { color: '#ffffff', ns: 1.3, rough: 1, ao: 1 }),
+  porcelain: pbr('marble_01', 1.6, { color: '#f2eee8', rough: .22, env: 1.9, clear: .85, clearRough: .03 }),
+  porcelainCorr: pbr('marble_01', 1.6, { color: '#e4ddd2', rough: .22, env: 1.9, clear: .85, clearRough: .03 }),
+  doorWood: pbr('dark_wood', 1.0, { color: '#c9a37c', rough: .8 }),
+  doorMain: pbr('dark_wood', 1.0, { color: '#8a6a52', rough: .7 }),
+
   wall: pbr('painted_plaster_wall', 2.4, { flat: true, color: '#f7f2e9', ns: .9, rough: 1, ao: .9 }),
   wallIn: pbr('painted_plaster_wall', 2.4, { flat: true, color: '#e8cfa4', ns: .8, rough: 1, ao: .9 }),
   concrete: pbr('concrete_floor_02', 2.5, { color: '#d0ccc4', ao: 1 }),
@@ -142,7 +173,7 @@ export function signMaterial(kind) {
 }
 
 /* ============ MODOS ============ */
-const planMats = [M.wall, M.wallIn, M.dark, M.woodStrip, M.concrete, M.slab, M.brick];
+const planMats = [M.wall, M.wallIn, M.dark, M.woodStrip, M.concrete, M.slab, M.brick, M.graniteBlack, M.graniteWhite, M.brickExp];
 for (const m of planMats) m.side = THREE.FrontSide;
 M.zinc.side = THREE.DoubleSide;
 /** materiais de parede/laje: no corte em planta ganham preenchimento sólido (poché) por stencil */
