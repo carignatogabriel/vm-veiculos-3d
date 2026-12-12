@@ -325,6 +325,7 @@ export function buildBuilding() {
   /* ================= COBERTURA: ÁREA DE LAZER (telhado de UMA ÁGUA, em zinco preto) ================= */
   {
     const g = roofG, yD = L[4], pr = .18, Sin = shrink(lot, [pr, pr, pr, pr]);
+    setWallSink(dimWalls[4]);
     // platibanda: tijolo nas laterais, granito branco na frente e nos fundos
     for (let i = 0; i < 4; i++) prism(g, [lot[i], lot[(i + 1) % 4], Sin[(i + 1) % 4], Sin[i]], yD, .95, i % 2 === 0 ? M.graniteWhite : M.brickExp);
     floorPoly(g, Sin, yD + .02, M.tileStore);
@@ -373,8 +374,8 @@ export function buildBuilding() {
     // banheiros (3) no lado esquerdo
     {
       const zA = -5.6, xb = bxL(zA) + pr, xf = xb + 1.9;
-      wall(g, [xf, zA], [xf, zA + 4.5], { t: .1, y0: yD, h: 2.4, mat: M.wallIn, open: [0, 1, 2].map(i => ({ s0: .35 + i * 1.5, s1: 1.15 + i * 1.5, y0: 0, y1: 2.05, type: 'door', toward: [1, 0] })), dim: false });
-      for (let i = 0; i <= 3; i++) { const z = zA + i * 1.5; wall(g, [xf, z], [xb + .02, z], { t: .1, y0: yD, h: 2.4, mat: M.wallIn, dim: false }); }
+      wall(g, [xf, zA], [xf, zA + 4.5], { t: .1, y0: yD, h: 2.4, mat: M.wallIn, open: [0, 1, 2].map(i => ({ s0: .35 + i * 1.5, s1: 1.15 + i * 1.5, y0: 0, y1: 2.05, type: 'door', toward: [1, 0] })), dim: true });
+      for (let i = 0; i <= 3; i++) { const z = zA + i * 1.5; wall(g, [xf, z], [xb + .02, z], { t: .1, y0: yD, h: 2.4, mat: M.wallIn, dim: true }); }
       for (let i = 0; i < 3; i++) {
         const zc2 = zA + .75 + i * 1.5;
         const t = F.toilet(); t.position.set(xb + .4, yD + .02, zc2 + .1); t.rotation.y = Math.PI / 2; g.add(t);
@@ -386,6 +387,7 @@ export function buildBuilding() {
     }
     for (const [x, z] of [[bxL(7) + 1.0, 7], [bxR(9) - 1.0, 9.0], [xc - 1, -zs0 * 0 - 2]]) { const p = F.plant(1.5); p.position.set(x, yD + .02, z); g.add(p); }
     for (const st of stations) if (st.x1 - st.x0 > 3) box(RW, (st.x0 + st.x1) / 2, st.yt - .3, st.z, .35, .05, .35, M.lamp, false);
+    setWallSink(null);
     polyRoom('Área de lazer', 4, Sin, yD + .06, 'Cobertura · telhado de zinco preto, uma água', 'lazer');
     rectRoom('Churrasqueiras (3) + pia', 4, rx(zq[0]) - 1.7, rx(zq[0]) + .5, zq[0] - 1, zq[5] + 1, yD + .09, 'Cobertura · lazer', 'churrasqueira');
   }
