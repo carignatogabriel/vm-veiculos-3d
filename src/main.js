@@ -540,24 +540,24 @@ const coverBtn = document.getElementById('coverbtn'), coverClose = document.getE
 const mastTex = (() => {
   const c = document.createElement('canvas'); c.width = 2400; c.height = 760; const g = c.getContext('2d');
   g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-  g.fillStyle = '#e8b341'; g.font = 'italic 900 560px Georgia, "Times New Roman", serif'; g.fillText('VM', 560, 560);
-  g.fillStyle = '#f4efe4'; g.font = '700 300px Georgia, "Times New Roman", serif'; g.fillText('VEÍCULOS', 1560, 520);
-  g.fillStyle = '#e8b341'; g.fillRect(1090, 586, 1030, 8);
-  g.fillStyle = '#f4efe4'; g.font = '600 62px "Segoe UI", Arial, sans-serif'; g.fillText('A R Q U I T E T U R A   ·   M O D E L O   3 D', 1600, 690);
+  g.fillStyle = '#e8b341'; g.font = 'italic 900 560px Georgia, "Times New Roman", serif'; g.fillText('VM', 470, 560);
+  g.fillStyle = '#f4efe4'; g.font = '700 262px Georgia, "Times New Roman", serif'; g.fillText('VEÍCULOS', 1690, 520);
+  g.fillStyle = '#e8b341'; g.fillRect(1040, 586, 1300, 8);
+  g.fillStyle = '#f4efe4'; g.font = '600 62px "Segoe UI", Arial, sans-serif'; g.fillText('A R Q U I T E T U R A   ·   M O D E L O   3 D', 1690, 690);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 })();
-const mast = new THREE.Mesh(new THREE.PlaneGeometry(52, 52 * 760 / 2400), new THREE.MeshBasicMaterial({ map: mastTex, transparent: true, toneMapped: false, fog: false, depthWrite: false }));
+const mast = new THREE.Mesh(new THREE.PlaneGeometry(46, 46 * 760 / 2400), new THREE.MeshBasicMaterial({ map: mastTex, transparent: true, toneMapped: false, fog: false, depthWrite: false }));
 mast.visible = false; mast.renderOrder = -5; scene.add(mast);
 let coverT0 = 0;
 function coverCam(t) {
   const sway = Math.sin(t * .22), lift = Math.sin(t * .17 + 1);
-  return { p: atFront(25 + sway * 1.5, 12 + sway * 3.2, 2.6 + lift * .5), t: atFront(-5, -1.5, 9.4) };
+  return { p: atFront(29 + sway * 1.5, 12 + sway * 3.2, 3.4 + lift * .5), t: atFront(-5, -1.5, 13.4) };
 }
 function coverTick(now) {
   const c = coverCam((now - coverT0) / 1000);
   camera.position.copy(c.p); controls.target.copy(c.t); camera.lookAt(c.t);
   const dir = c.t.clone().sub(c.p).setY(0).normalize();
-  mast.position.copy(c.t).addScaledVector(dir, 15); mast.position.y = 14.2; mast.lookAt(camera.position.x, mast.position.y, camera.position.z);
+  mast.position.copy(c.t).addScaledVector(dir, 15); mast.position.y = 26; mast.lookAt(camera.position.x, mast.position.y, camera.position.z);
 }
 function startCover() {
   if (covering || presenting) return;

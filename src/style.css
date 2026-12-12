@@ -96,8 +96,8 @@ body.presenting .panel,body.presenting #menu,body.presenting .help,body.presenti
 body.cover #cover{display:block}
 body.cover .panel,body.cover .top,body.cover #menu,body.cover .help,body.cover #tip{display:none!important}
 .cv-top{position:absolute;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);top:clamp(12px,2.2vw,30px);display:flex;justify-content:space-between;font:600 clamp(10px,1vw,14px)/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.28em;color:#e8b341}
-.cv-left{position:absolute;left:clamp(16px,3vw,48px);bottom:clamp(54px,7vw,96px);max-width:min(46vw,640px)}
-.cv-left h2{margin:0;font-size:clamp(34px,6.2vw,92px);line-height:.95;font-weight:700;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.cv-left{position:absolute;left:clamp(16px,3vw,48px);bottom:clamp(54px,7vw,96px);max-width:min(40vw,560px)}
+.cv-left h2{margin:0;font-size:clamp(30px,4.8vw,74px);line-height:.95;font-weight:700;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .cv-left h2 em{color:#e8b341}
 .cv-left p{margin:.8em 0 0;font:500 clamp(12px,1.3vw,19px)/1.35 "Segoe UI",system-ui,sans-serif;max-width:30em;color:#e9e4d6}
 .cv-lines{position:absolute;right:clamp(16px,3vw,48px);bottom:clamp(54px,7vw,96px);margin:0;padding:0;list-style:none;text-align:right;font:500 clamp(11px,1.15vw,17px)/1.4 "Segoe UI",system-ui,sans-serif;max-width:min(30vw,360px)}
