@@ -57,7 +57,8 @@ function clipHalf(P, nx, nz, d) {                                               
 }
 /** PEGADA DO PRÉDIO: as duas fachadas são retas (perpendiculares ao corredor), para as sacadas terem exatamente BD de profundidade;
     o que sobra do lote (cunhas junto à divisa torta de 11 m) fica como área livre. */
-export const FOOT_Z = { back: Math.max(FULL_LOCAL[2][1], FULL_LOCAL[3][1]), front: Math.min(FULL_LOCAL[0][1], FULL_LOCAL[1][1]) };
+export const SETBACK = 1.0;                       // recuo frontal (lado de 11 m): 1,00 m a partir do ponto mais avançado da divisa
+export const FOOT_Z = { back: Math.max(FULL_LOCAL[2][1], FULL_LOCAL[3][1]) + SETBACK, front: Math.min(FULL_LOCAL[0][1], FULL_LOCAL[1][1]) };
 export const LOCAL_LOT = (() => {
   const P = clipHalf(clipHalf(FULL_LOCAL, 0, -1, -FOOT_Z.back), 0, 1, FOOT_Z.front);
   const byZ = P.slice().sort((a, b) => b[1] - a[1]), top = byZ.slice(0, 2).sort((a, b) => a[0] - b[0]), bot = byZ.slice(2).sort((a, b) => a[0] - b[0]);
@@ -108,7 +109,7 @@ export const MIN_W = 3.0, MIN_L = 6.2;
 export const UTIL_TARGET = 35.0;                 // m² ÚTEIS por apartamento (sala+cozinha+dormitório+banheiro, sem varanda)
 /** util = w·(l−0,12) − (BW+0,06)·BL + (BW−0,06)·(BL−0,12), com BW=1,8 e BL=1,55  →  l = 35,3948/w + 0,12 */
 export const lenForUtil = (w, U = UTIL_TARGET) => (U + 1.86 * 1.55 - 1.74 * 1.43) / w + 0.12;
-export const PLAN = { xc: 0.06 };
+export const PLAN = { xc: 0.08 };
 
 /** polígono interno (recuado das paredes) usado para testar se um retângulo cabe no lote */
 export const innerPoly = () => shrink(LOCAL_LOT, [T_GUARD, T_EXT, T_GUARD, T_EXT]);

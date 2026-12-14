@@ -95,8 +95,6 @@ export function kitchen(len = 1.5) {
   cyl(g, -len / 4, 1.0, -.2, .016, .22, M.steel, 8); horiz(cyl(g, -len / 4, 1.1, -.12, .012, .16, M.steel, 8), 'x');   // torneira
   rbox(g, len / 4, .912, .01, .5, .012, .44, M.black, .006, false);              // cooktop
   for (const [x, z] of [[-.12, -.1], [-.12, .1], [.12, -.1], [.12, .1]]) cyl(g, len / 4 + x, .92, .01 + z, .06, .006, M.grey, 18);
-  rbox(g, 0, 1.78, -.13, len, .72, .34, M.sage, .012);                           // armário alto
-  for (let i = 1; i < Math.round(len / .5); i++) box(g, -len / 2 + i * len / Math.round(len / .5), 1.78, .043, .006, .66, .004, M.black, false);
   return g;
 }
 export function fridge() {

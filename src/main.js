@@ -9,7 +9,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { SSAARenderPass } from 'three/examples/jsm/postprocessing/SSAARenderPass.js';
-import { THETA, buildBuilding, getRooms, getInfo, getNightLights, placeCars, setPlanMode, setNightMaterials, L, LOT, lotCenter, lotContains, getBuilding, getDimWalls, DEED } from './build.js';
+import { THETA, buildBuilding, getRooms, getInfo, getNightLights, placeCars, carSpots, setPlanMode, setNightMaterials, L, LOJA_Y, LOT, lotCenter, lotContains, getBuilding, getDimWalls, getFurn, DEED } from './build.js';
 import { setTechMaterials, EDGE_MATS, M as MATS } from './mats.js';
 
 const COARSE = matchMedia('(pointer:coarse)').matches;
@@ -88,7 +88,8 @@ const wake = () => { dirty = true; };
 // texturas chegam de forma assíncrona: ao terminar, redesenha
 THREE.DefaultLoadingManager.onLoad = () => { renderer.shadowMap.needsUpdate = true; wake(); };
 
-const { floors, roofG, root, B } = buildBuilding();
+const { floors, roofG, root, B, lojaG } = buildBuilding();
+const LV = (f) => (f === -1 ? LOJA_Y : L[f]);          // cota do piso do pavimento (-1 = loja)
 scene.add(root);
 root.updateMatrixWorld(true);
 /** ponto do referencial do prédio (girado) → mundo */
@@ -160,7 +161,7 @@ function flyTo(pos, target, ms = 900) {
 const planeCut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
 function setPlanCut(on) {
   planClip = on;
-  if (on) { planeCut.constant = L[flr()] + 1.3; renderer.clippingPlanes = [planeCut]; }
+  if (on) { planeCut.constant = LV(flr()) + 1.3; renderer.clippingPlanes = [planeCut]; }
   else renderer.clippingPlanes = [];
   setPlanMode(on, planeCut.constant);
   sun.shadow.intensity = on ? 0 : 1;          // planta de arquitetura: sem sombras projetadas
@@ -171,7 +172,7 @@ function setPlanCut(on) {
 let view = 'fachada', floorSel = 'all', night = false;
 const cutEl = document.getElementById('cut'), dimsEl = document.getElementById('dims');
 const floorsEl = document.getElementById('floors');
-const FL = [['all', 'Todos'], [0, 'Térreo'], [1, '1º'], [2, '2º'], [3, '3º'], [4, 'Cobertura']];
+const FL = [['all', 'Todos'], [-1, 'Loja'], [0, 'Térreo'], [1, '1º'], [2, '2º'], [3, '3º'], [4, 'Cobertura']];
 for (const [v, label] of FL) {
   const b = document.createElement('button'); b.textContent = label; b.dataset.f = v;
   if (v === 'all') b.classList.add('on');
@@ -183,6 +184,7 @@ function applyFloors() {
   const lotView = view === 'terreno';
   floors.forEach((g, i) => g.visible = !lotView && !(cut && floorSel !== 'all' && i > floorSel));
   roofG.visible = !lotView && !(cut && floorSel !== 'all' && floorSel < 4);
+  lojaG.visible = !lotView;
   renderer.shadowMap.needsUpdate = true; wake();
 }
 cutEl.onchange = () => { applyFloors(); hideHover(); };
@@ -198,7 +200,7 @@ function refreshWallDims() {
   if (wd.group) { B.remove(wd.group); wd.group = null; }
   wd.labels.forEach((l) => l.el.remove()); wd.labels = [];
   if (!on) { wake(); return; }
-  const list = getDimWalls()[floorSel] || [], y = L[floorSel] + .06, g = new THREE.Group(), seen = new Set();
+  const list = getDimWalls()[floorSel === -1 ? 5 : floorSel] || [], y = LV(floorSel) + .06, g = new THREE.Group(), seen = new Set();
   const mat = new THREE.MeshBasicMaterial({ color: 0xc62828, depthTest: false, transparent: true });
   for (const w of list) {
     const k1 = [w.a[0], w.a[1], w.b[0], w.b[1]].map((v) => v.toFixed(2)).join(), k2 = [w.b[0], w.b[1], w.a[0], w.a[1]].map((v) => v.toFixed(2)).join();
@@ -215,7 +217,7 @@ function refreshWallDims() {
 wallDimEl.onchange = () => { wd.key = '~'; refreshWallDims(); };
 const VIEW_NAMES = { fachada: 'FACHADA DA LOJA (13 m)', entrada: 'FACHADA DE ENTRADA (11 m)', iso: 'PERSPECTIVA ISOMÉTRICA', planta: 'PLANTA BAIXA', terreno: 'IMPLANTAÇÃO / TERRENO', walk: 'PERCURSO INTERNO' };
 function refreshUI() {
-  { const el = document.getElementById('tb-view'), fl = document.getElementById('tb-floor'); if (el) el.textContent = VIEW_NAMES[view] || ''; if (fl) fl.textContent = floorSel === 'all' ? 'TODOS' : floorSel === 0 ? 'TÉRREO' : floorSel === 4 ? 'COBERTURA' : floorSel + 'º PAV.'; }
+  { const el = document.getElementById('tb-view'), fl = document.getElementById('tb-floor'); if (el) el.textContent = VIEW_NAMES[view] || ''; if (fl) fl.textContent = floorSel === 'all' ? 'TODOS' : floorSel === -1 ? 'LOJA (-5,50)' : floorSel === 0 ? 'TÉRREO' : floorSel === 4 ? 'COBERTURA' : floorSel + 'º PAV.'; }
   refreshWallDims();
   document.querySelectorAll('#floors button').forEach(b => b.classList.toggle('on', b.dataset.f === String(floorSel)));
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
@@ -282,7 +284,7 @@ function goView(v, instant) {
   if (v === 'iso') { const t = V(0, 5, 0); flyTo(fit(V(34, 24, 32), t, 15), t, ms); }
   if (v === 'planta') {
     if (floorSel === 'all') { floorSel = 3; applyFloors(); }
-    const y = L[flr()], t = V(0, y, 0);
+    const y = LV(flr()), t = V(0, y, 0);
     flyTo(fit(V(0, y + 33, 0.08), t, 7.8), t, ms); controls.maxPolarAngle = Math.PI;
   }
   if (v === 'terreno') {
@@ -293,7 +295,7 @@ function goView(v, instant) {
   }
   if (v === 'walk') {
     if (floorSel === 'all') { floorSel = 0; applyFloors(); }
-    const y = L[flr()];
+    const y = LV(flr());
     const sp = flr() === 0 ? atFront(-3.5, 0, y + 1.6) : toW(INFO.xc, y + 1.6, 0);
     walk.pos.copy(sp); walk.yaw = flr() === 0 ? Math.atan2(NF[0], NF[1]) : THETA; walk.pitch = 0;
     flyTo(walk.pos.clone(), walk.pos.clone().add(V(0, 0, -1)), 700);
@@ -421,7 +423,7 @@ function pick(e) {
   const rect = canvas.getBoundingClientRect();
   ptr.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  const cand = rooms.filter(r => r.floor === floorSel).map(r => { r.mesh.visible = true; return r.mesh; });
+  const cand = rooms.filter(r => r.floor === (floorSel === -1 ? 'L' : floorSel)).map(r => { r.mesh.visible = true; return r.mesh; });
   const hits = ray.intersectObjects(cand, false);
   cand.forEach(m => { if (m.userData.room !== cur) m.visible = false; });
   if (hits.length) {
@@ -688,7 +690,7 @@ applyLook(); goView('entrada', true); helpEl.classList.remove('gone');
 {
   const qs = new URLSearchParams(location.search);
   if (qs.get('cut') === '0') { cutEl.checked = false; }
-  if (qs.has('floor')) { const f = qs.get('floor'); floorSel = f === 'all' ? 'all' : +f; applyFloors(); refreshUI(); }
+  if (qs.has('floor')) { const f = qs.get('floor'); floorSel = f === 'all' ? 'all' : f === 'loja' ? -1 : +f; applyFloors(); refreshUI(); }
   if (qs.get('night') === '1') setNight(true);
   if (qs.has('view')) goView(qs.get('view'), true);
   if (qs.has('cam')) {                      // ?cam=x,y,z,alvoX,alvoY,alvoZ : enquadramento exato (testes/apresentações)
@@ -700,7 +702,7 @@ applyLook(); goView('entrada', true); helpEl.classList.remove('gone');
 // ?dump=1: escreve os dados do modelo (paredes, ambientes, informações) como JSON no DOM (usado para gerar as plantas em PDF)
 if (new URLSearchParams(location.search).get('dump')) {
   const pre = document.createElement('pre'); pre.id = 'dump';
-  pre.textContent = JSON.stringify({ dimWalls: getDimWalls(), rooms: getRooms().map(({ mesh, ...r }) => r), info: getInfo() });
+  pre.textContent = JSON.stringify({ cars: carSpots.filter((c) => c.y < -5).map(({ x, z, yaw, color }) => ({ x, z, yaw, color })), furn: getFurn(), dimWalls: getDimWalls(), rooms: getRooms().map(({ mesh, ...r }) => r), info: getInfo() });
   document.body.appendChild(pre);
 }
 if (location.search) history.replaceState(null, '', location.pathname + location.hash);

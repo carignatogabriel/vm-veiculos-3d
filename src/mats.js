@@ -101,6 +101,7 @@ export const M = {
   doorWood: pbr('dark_wood', 1.0, { color: '#c9a37c', rough: .8 }),
   doorMain: pbr('dark_wood', 1.0, { color: '#8a6a52', rough: .7 }),
 
+  cotton: pbr('painted_plaster_wall', 2.4, { flat: true, color: '#efe6d3', ns: .7, rough: 1, ao: .9 }),   // gesso cor algodão egípcio (sacadas)
   grayLight: pbr('painted_plaster_wall', 1.6, { color: '#c4c7ca', ns: 1.5, rough: 1, ao: 1 }),   // textura cinza claro (corredores e laterais)
   ceilWhite: new THREE.MeshStandardMaterial({ color: '#fbfbf9', roughness: .92, metalness: 0 }),   // forro de gesso (drywall) branco
   led: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff6e6', emissiveIntensity: 2.2, roughness: .4 }),
@@ -161,14 +162,17 @@ function canvasTex(w, h, draw) {
 }
 const signMats = [];
 export function signMaterial(kind) {
-  const map = canvasTex(1024, 140, (g, w, h) => {
-    g.fillStyle = '#1b1e24'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle';
-    if (kind === 'loja') {
-      g.font = 'italic 900 104px "Segoe UI", Arial'; g.fillStyle = '#e8b341'; g.fillText('VM', 60, h / 2 + 4);
-      g.font = 'italic 700 92px Georgia, serif'; g.fillStyle = '#f4f1ea'; g.fillText('Veículos', 270, h / 2 + 4);
-    } else {
-      g.font = 'italic 900 96px "Segoe UI", Arial'; g.fillStyle = '#e8b341'; g.fillText('VM', 50, h / 2 + 4);
-      g.font = '600 66px "Segoe UI", Arial'; g.fillStyle = '#f4f1ea'; g.fillText('CONDOMÍNIO', 250, h / 2 + 2);
+  const map = canvasTex(1024, kind === 'loja' ? 140 : 100, (g, w, h) => {
+    g.textBaseline = 'middle';
+    if (kind === 'loja') {            // SUPREMO VEÍCULOS
+      g.fillStyle = '#1b1e24'; g.fillRect(0, 0, w, h);
+      g.font = '800 92px "Segoe UI", Arial'; g.fillStyle = '#f4f1ea'; g.fillText('SUPREMO', 60, h / 2 + 4);
+      g.font = '300 92px "Segoe UI", Arial'; g.fillStyle = '#e8b341'; g.fillText('VEÍCULOS', 560, h / 2 + 4);
+    } else {                          // placa delicada: RESIDENCIAL SUPREMO (letras finas, espaçadas)
+      g.fillStyle = '#0f1114'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(232,179,65,.55)'; g.lineWidth = 2; g.strokeRect(10, 10, w - 20, h - 20);
+      g.font = '200 46px "Segoe UI Light", "Segoe UI", Arial'; g.fillStyle = '#f2ede2';
+      const txt = 'R E S I D E N C I A L   S U P R E M O'; g.textAlign = 'center'; g.fillText(txt, w / 2, h / 2 + 2);
     }
   });
   const m = new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .3, roughness: .6 });
@@ -176,7 +180,7 @@ export function signMaterial(kind) {
 }
 
 /* ============ MODOS ============ */
-const planMats = [M.grayLight, M.wall, M.wallIn, M.dark, M.woodStrip, M.concrete, M.slab, M.brick, M.graniteBlack, M.graniteWhite, M.brickExp];
+const planMats = [M.cotton, M.grayLight, M.wall, M.wallIn, M.dark, M.woodStrip, M.concrete, M.slab, M.brick, M.graniteBlack, M.graniteWhite, M.brickExp];
 for (const m of planMats) m.side = THREE.FrontSide;
 M.zinc.side = THREE.DoubleSide;
 /** materiais de parede/laje: no corte em planta ganham preenchimento sólido (poché) por stencil */
@@ -196,7 +200,7 @@ export function setNightMaterials(night) {
 
 /* ============ ESTILO TÉCNICO (CAD / ABNT): cores chapadas, sem textura, como "cores consistentes" do Revit ============ */
 const FLAT = {
-  graniteBlack: '#2b2d31', graniteWhite: '#f3f3f1', grayLight: '#d0d3d6', brickExp: '#b8664d', wall: '#f5f5f3', wallIn: '#efefed',
+  graniteBlack: '#2b2d31', cotton: '#efe6d3', graniteWhite: '#f3f3f1', grayLight: '#d0d3d6', brickExp: '#b8664d', wall: '#f5f5f3', wallIn: '#efefed',
   slab: '#dcdee0', concrete: '#d3d5d8', porcelain: '#ececea', porcelainCorr: '#e3e4e6', zinc: '#3b3e43',
   grass: '#e9ebed', sidewalk: '#d8dadd', asphalt: '#c3c6ca',
 };
