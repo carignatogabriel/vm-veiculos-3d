@@ -13,7 +13,7 @@ export { setNightMaterials } from './mats.js';
    • Lado de 13 m (z+): rua da LOJA, 5,50 m abaixo do nível 0 → loja na cota −5,50 (sob o térreo); a escada fica deste lado.
    • Fachadas retas (sacadas com 0,70 m exatos); o prédio ocupa a pegada LOCAL_LOT.
    ================================================================ */
-export const L = [0, 3, 6, 9, 12];          // cotas de piso (pé-direito 3,00 m com laje de 15 cm)
+export const L = [0, 0, 3, 6, 9];           // cotas de piso: o 1º pavimento está no nível 0,00 (entrada de 11 m); cobertura em +9,00
 export const LOJA_Y = -5.5;                 // piso da loja (desnível da rua do lado de 13 m)
 export const SLAB = .15, HW = 2.85, CEIL = 2.70, HW_L = 5.35;   // laje / altura livre de parede / forro rebaixado / pé-direito da loja
 export const LOT = { pts: WORLD_LOT, area: LOT_AREA };
@@ -122,8 +122,7 @@ export function buildBuilding() {
   info = { c, xc, rows: { esquerda: rowsL.map(r => ({ w: r.w, l: r.l })), direita: rowsR.map(r => ({ w: r.w, l: r.l })) }, apts: [], util: lay.util, setback: SETBACK, lojaY: LOJA_Y, zB, zF, zP };
 
   /* ---- lajes ---- */
-  slabPoly(floors[0], lot, 0, SLAB, M.concrete);
-  for (let i = 1; i <= 3; i++) slabPoly(floors[i], lot, L[i], SLAB, M.slab, holes);
+  for (let i = 1; i <= 3; i++) slabPoly(floors[i], lot, L[i], SLAB, M.slab, i === 1 ? [] : holes);     // laje do 1º pav. = teto da loja (sem furo de escada)
   slabPoly(roofG, lot, L[4], SLAB, M.slab, holes);
 
   /** forro de gesso branco rebaixado + LED: spots embutidos e fita de LED; planos voltados para BAIXO (invisíveis nas vistas de cima) */
@@ -201,8 +200,13 @@ export function buildBuilding() {
         wall(g, pa, pb, { t: .1, y0, h: HW, mat: M.graniteBlack, open: [{ s0: .05, s1: len - .05, y0: 0, y1: HW - .07, type: 'glass' }] });
         wall(g, pa, pb, { t: T_END + .04, y0: y0 - .4, h: .4, mat: M.graniteBlack, dim: false });                            // faixa da laje
         { const m = box(g, mid, y0 - .41, edgeZ(Mid, 2, mid) - .12, len - .1, .03, .05, M.led, false); m.userData.noAO = true; }
+        if (f === 2) {                                                                                                  // placa delicada RESIDENCIAL SUPREMO sobre a viga preta da entrada
+          const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .17), signMaterial('condo'));
+          sg.position.set(mid + nOut[0] * .03, y0 - .2, edgeZ(Mid, 2, mid) + nOut[1] * .16); sg.rotation.y = Math.atan2(nOut[0], nOut[1]); g.add(sg);
+        }
       } else {
         wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.graniteBlack, open: [{ s0: len / 2 - .6, s1: len / 2 + .6, y0: .9, y1: 2.1, type: 'window' }] });
+        wall(g, pa, pb, { t: T_END + .04, y0: y0 - .4, h: .4, mat: M.graniteBlack, dim: false });                            // viga preta do lado de 13 m
       }
       sconceAt(g, [mid - .78, edgeZ(lot, ei, mid - .78)], nOut, y0 + 1.55); sconceAt(g, [mid + .78, edgeZ(lot, ei, mid + .78)], nOut, y0 + 1.55);
     }
@@ -300,73 +304,24 @@ export function buildBuilding() {
       drywall(g, y0, [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]], sp, e); }
   }
 
-  /* ================= TÉRREO (cota 0,00 · condomínio) ================= */
+  /* ================= ENTRADA (nível 0,00): recuo frontal de 1,00 m, muros laterais e medidores ================= */
   {
     const g = floors[0], y0 = 0;
     setWallSink(dimWalls[0]);
-    stairs(g, y0);
-    // paredes laterais externas (cinza claro) acompanham a divisa
-    prism(g, [lot[3], lot[0], Sw[0], Sw[3]], y0, HW - .002, M.grayLight);
-    prism(g, [lot[1], lot[2], Sw[2], Sw[1]], y0, HW - .002, M.grayLight);
-    // hall (corredor de 1,20 m, da entrada à escada) e as salas laterais do condomínio
-    const hall = clipPoly(clipPoly(Sw, -1, 0, -(xc - c / 2)), 1, 0, xc + c / 2);
-    const front = clipPoly(Sw, 0, 1, zP - T_ROW / 2), rear = clipPoly(Sw, 0, -1, -(zP + T_ROW / 2));     // frente (sobre o terreno) × fundos (sobre a loja)
-    const sidePoly = (P, sd) => (sd < 0 ? clipPoly(P, 1, 0, XI['-1']) : clipPoly(P, -1, 0, -XI['1']));
-    floorPoly(g, hall, y0 + .02, M.porcelainCorr);
-    for (const sd of [-1, 1]) { floorPoly(g, sidePoly(front, sd), y0 + .02, M.tileCorr); floorPoly(g, sidePoly(rear, sd), y0 + .02, M.tileCorr); }
-    polyRoom('Hall + Escada do Condomínio', 0, hall, .07, 'Térreo · condomínio', 'circulacao');
-    polyRoom('Bicicletário / Depósito', 0, sidePoly(front, -1), .06, 'Térreo · condomínio', 'servico');
-    polyRoom('Lixo e Zeladoria', 0, sidePoly(front, 1), .06, 'Térreo · condomínio', 'servico');
-    polyRoom('Depósito do condomínio (sobre a loja)', 0, sidePoly(rear, -1), .06, 'Térreo · condomínio', 'servico');
-    polyRoom('Casa de máquinas e reservatório (sobre a loja)', 0, sidePoly(rear, 1), .06, 'Térreo · condomínio', 'servico');
-    const zd1 = zB + 2.2, zd2 = zP + 1.3;                                                        // portas dos hall (0,72 × 2,10) para as salas
-    for (const sd of [-1, 1]) {
-      const pa = [XW[sd], edgeZ(Mid, 2, XW[sd])], pb = [XW[sd], edgeZ(Mid, 0, XW[sd])];
-      wall(g, pa, pb, { t: T_COR, y0, h: HW, mat: M.grayLight, open: [zd1, zd2].map((z) => ({ s0: z - pa[1], s1: z + DOOR_W - pa[1], y0: 0, y1: DOOR_H, type: 'door', toward: [sd, 0], leaf: 'main' })) });
-    }
-    wall(g, [edgeX(Mid, 3, zP), zP], [XW['-1'], zP], { t: T_ROW, y0, h: HW, mat: M.grayLight });
-    wall(g, [XW['1'], zP], [edgeX(Mid, 1, zP), zP], { t: T_ROW, y0, h: HW, mat: M.grayLight });
-    { const mb = F.mailboxes(); mb.position.set(xc + c / 2 - .12, 0, zB + 1.5); mb.rotation.y = Math.PI / 2; g.add(mb); }
-    { const za = edgeZ(Sw, 2, xc), n = Math.round((zsI - za) / 1.7), sp = []; for (let i = 0; i < n; i++) sp.push([xc, za + (i + .5) * (zsI - za) / n]);
-      drywall(g, y0, hall, sp, [[xc - c / 2 + .12, za + .1, xc - c / 2 + .12, zsF - .1], [xc + c / 2 - .12, za + .1, xc + c / 2 - .12, zsF - .1]]); }
-
-    // fachada de ENTRADA (11 m): granito preto + cortina de vidro na largura do hall/escada (só as lajes em granito preto)
-    {
-      const xa = xc - c / 2 - T_COR, xb = xc + c / 2 + T_COR, pa = Mid[3], pb = Mid[2], len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
-      const sa = Math.hypot(xa - pa[0], edgeZ(Mid, 2, xa) - pa[1]), sb = Math.hypot(xb - pa[0], edgeZ(Mid, 2, xb) - pa[1]);
-      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.graniteBlack, open: [{ s0: sa + .02, s1: sb - .02, y0: 0, y1: HW - .07, type: 'glass' }] });
-      const dx = pb[0] - pa[0], dz = pb[1] - pa[1], dl = Math.hypot(dx, dz), nOut = [dz / dl, -dx / dl];
-      // placa delicada RESIDENCIAL SUPREMO ao lado da entrada
-      const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .17), signMaterial('condo'));
-      const xs2 = xc + 1.45; sg.position.set(xs2 + nOut[0] * .02, 1.55, edgeZ(lot, 2, xs2) + nOut[1] * .02); sg.rotation.y = Math.atan2(nOut[0], nOut[1]); g.add(sg);
-      for (const sxo of [-1.9, 2.3]) sconceAt(g, [xc + sxo, edgeZ(lot, 2, xc + sxo)], nOut, 1.7);
-      const m = box(g, xc, 2.62, edgeZ(Mid, 2, xc) - .12, c + .2, .03, .05, M.led, false); m.userData.noAO = true;       // LED da fachada
-    }
-
-    // fachada do lado de 13 m no térreo (acima da loja): tijolo à vista, janela da escada
-    {
-      const pa = Mid[0], pb = Mid[1], len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]), sc = Math.hypot(xc - pa[0], edgeZ(Mid, 0, xc) - pa[1]);
-      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.graniteBlack, open: [{ s0: sc - .6, s1: sc + .6, y0: .9, y1: 2.1, type: 'window' }] });
-      const dx = pb[0] - pa[0], dz = pb[1] - pa[1], dl = Math.hypot(dx, dz), nOut = [-dz / dl, dx / dl];
-      for (const sxo of [-.78, .78]) sconceAt(g, [xc + sxo, edgeZ(lot, 0, xc + sxo)], nOut, 1.55);
-    }
-
-    // ---- RECUO FRONTAL DE 1,00 m: piso, muros laterais da divisa e medidores de água e energia nas paredes laterais ----
     {
       const strip = clipPoly(clipPoly(WORLD_LOT, 0, 1, zB), 0, -1, -(zB - SETBACK));
       floorPoly(g, strip, y0 - .01, M.sidewalk);
-      polyRoom('Recuo frontal de 1,00 m · medidores', 0, strip, y0 + .02, 'Térreo · entrada', 'servico');
-      const zS = Math.min(...WORLD_LOT.map((p) => p[1])), side = (sd) => (sd < 0 ? (z) => edgeX(WORLD_LOT, 3, z) : (z) => edgeX(WORLD_LOT, 1, z));
+      polyRoom('Recuo frontal de 1,00 m · medidores', 0, strip, y0 + .02, 'Entrada · nível 0,00', 'servico');
+      const side = (sd) => (sd < 0 ? (z) => edgeX(WORLD_LOT, 3, z) : (z) => edgeX(WORLD_LOT, 1, z));
       for (const sd of [-1, 1]) {
         const ex = side(sd), zStart = sd < 0 ? WORLD_LOT[3][1] : WORLD_LOT[2][1], inx = sd < 0 ? .1 : -.1;
         wall(g, [ex(zStart) + inx, zStart], [ex(zB) + inx, zB], { t: .2, y0, h: 2.3, mat: M.grayLight });
-        // medidor na face interna do muro, dentro do recuo (a 0,30–0,95 m da fachada)
         const zm = zB - .62, xm = ex(zm) + (sd < 0 ? .2 : -.2), kind = sd < 0 ? matLabelWater : matLabelEnergy;
         const cab = new THREE.Group(); cab.position.set(xm, 0, zm); cab.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(cab);
         box(cab, 0, 1.25, 0, .75, .8, .16, M.steel); box(cab, 0, 1.25, .085, .66, .7, .01, M.glass, false);
         for (const mx of [-.2, .2]) { cyl(cab, mx, 1.3, .1, .09, .04, M.white, 16).rotation.x = Math.PI / 2; box(cab, mx, 1.12, .1, .16, .05, .01, kind, false); }
         box(cab, 0, 1.72, 0, .5, .09, .17, kind, false);
-        rectRoom(sd < 0 ? 'Medidor de água' : 'Medidor de energia', 0, xm - .4, xm + .4, zm - .4, zm + .4, 1.3, 'Térreo · recuo frontal', 'servico', { kindLabel: sd < 0 ? 'água' : 'energia' });
+        rectRoom(sd < 0 ? 'Medidor de água' : 'Medidor de energia', 0, xm - .4, xm + .4, zm - .4, zm + .4, 1.3, 'Entrada · recuo frontal', 'servico', { kindLabel: sd < 0 ? 'água' : 'energia' });
       }
     }
     setWallSink(null);

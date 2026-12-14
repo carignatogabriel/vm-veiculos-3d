@@ -13,7 +13,7 @@ lot, Sw, xc, c, world = LY['lot'], LY['Sw'], LY['xc'], LY['c'], LY['world']
 rowsS = {int(k): v for k, v in LY['sides'].items()}
 UL, UR = LY['util']['-1'], LY['util']['1']
 DATE = '14/12/2026'
-NSHEETS = 10
+NSHEETS = 9
 R = D['rooms']; FURN = D['furn']; CARS = D.get('cars', [])
 apts = D['info']['apts']; INFO = D['info']
 zB, zF, zP, zsF = INFO['zB'], INFO['zF'], INFO['zP'], Sw[0][1]
@@ -353,7 +353,7 @@ dim(ax, world[3], world[0], 1.8, f2(math.dist(world[3], world[0])) + '  (LADO DI
 dim(ax, world[2], world[1], 1.8, f2(math.dist(world[2], world[1])) + '  (LADO ESQUERDO)', 5.2, side=-1, auto=True)
 foot, wa = LY['foot_area'], pa(world)
 rows = [['QUADRO DE ÁREAS', 'm²'], ['Terreno (matrícula 67.124)', f2(wa)], ['Projeção da edificação (por pavimento)', f2(foot)], ['Taxa de ocupação (projeção ÷ terreno)', f2(100 * foot / wa) + ' %'],
-        ['Loja Supremo Veículos (cota -5,50)', f2(sumk('L', 'comercial'))], ['Térreo: hall, escada e salas do condomínio', f2(sumk(0, 'circulacao') + sumk(0, 'servico') - sum(room_area(r) for r in R if r['floor'] == 0 and r['name'].startswith(('Recuo', 'Medidor'))))],
+        ['Loja Supremo Veículos (cota -5,50)', f2(sumk('L', 'comercial'))], ['Recuo frontal de 1,00 m (nível 0,00)', f2(sum(room_area(r) for r in R if r['floor'] == 0 and r['name'].startswith('Recuo')))],
         [f'Pav. tipo: 6 aptos ({f2(UL)} / {f2(UR)} m² úteis cada)', f2(util)], ['Pav. tipo: 6 sacadas (0,70 m de profundidade)', f2(sumk(1, 'varanda'))],
         ['Pav. tipo: corredor e escada', f2(sumk(1, 'circulacao'))], ['Total de apartamentos (3 pav. × 6)', '18'], ['Área útil residencial total (18 aptos)', f2(util * 3)],
         ['Cobertura: área de lazer (telhado zinco preto)', f2(sumk(4, 'lazer'))]]
@@ -369,28 +369,21 @@ figs.append(fig)
 # 2) planta da loja
 fig, s, ax = floor_sheet(2, 'L', 'PLANTA BAIXA · LOJA (COTA -5,50)')
 ax.text(*T((0, zF + .85)), 'RUA DA LOJA · ENTRADA (COTA -5,50)', fontsize=5.4, ha='center', weight='bold')
-notes(s, 235, 270, [('NOTAS', True), ('• Loja Supremo Veículos no nível da rua do lado de 13 m (cota -5,50), sob o térreo do condomínio.', False),
+notes(s, 235, 270, [('NOTAS', True), ('• Loja Supremo Veículos no nível da rua do lado de 13 m (cota -5,50), sob o 1º pavimento (nível 0,00).', False),
                     ('• Pé-direito de 5,35 m; forro de gesso branco com iluminação LED.', False), ('• Fachada em granito preto (igual à entrada) com vitrines e porta; placa SUPREMO VEÍCULOS.', False),
                     ('• Desnível de 5,50 m em relação à entrada do condomínio (nível 0,00).', False)])
 figs.append(fig)
 
-# 3) térreo
-fig, s, ax = floor_sheet(3, 0, 'PLANTA BAIXA · TÉRREO (NÍVEL 0,00)')
+# 4) pavimento tipo
+fig, s, ax = floor_sheet(3, 1, 'PLANTA BAIXA · 1º PAV. (NÍVEL 0,00) E TIPO')
 for r in R:
     if r['floor'] == 0 and r['name'].startswith('Recuo'):
-        poly(ax, r['poly'], fc='#d9d3c3', ec='none', lw=0, z=1.3)
-        ax.text(*T((0, zB - .5)), 'RECUO 1,00 m', fontsize=4.4, ha='center', va='center', zorder=8, color='#1a3d7c', weight='bold')
-for r in R:
+        poly(ax, r['poly'], fc='#d9d3c3', ec='none', lw=0, z=1.3); ax.text(*T((0, zB - .5)), 'RECUO 1,00 m', fontsize=4.4, ha='center', va='center', zorder=8, color='#1a3d7c', weight='bold')
     if r['floor'] == 0 and r['name'].startswith('Medidor'):
         ax.add_patch(Rectangle(T((r['cx'] + .3, r['cz'] - .3)), .6, .6, fc='#2a72d6' if 'água' in r['name'] else '#e6b422', ec=INK, lw=.5, zorder=6))
+for w in D['dimWalls'][0]:
+    draw_wall(ax, w)
 ax.text(*T((0, zB - 1.7)), 'ENTRADA DO CONDOMÍNIO · NÍVEL 0,00', fontsize=5.4, ha='center', weight='bold')
-notes(s, 235, 270, [('NOTAS', True), ('• Entrada do condomínio pelo lado de 11 m (granito preto, cortina de vidro) no nível 0,00; placa RESIDENCIAL SUPREMO.', False),
-                    ('• Escada no lado de 13 m. Portas 0,72 × 2,10 m.', False), ('• Recuo frontal de 1,00 m com medidor de água (azul, parede direita de quem entra) e de energia (amarelo, parede esquerda).', False),
-                    ('• Salas dos fundos ficam sobre a loja (cota -5,50): uso a definir.', False), ('• Paredes laterais e do corredor em textura cinza claro.', False)])
-figs.append(fig)
-
-# 4) pavimento tipo
-fig, s, ax = floor_sheet(4, 1, 'PLANTA BAIXA · PAVIMENTO TIPO (1º AO 3º)')
 notes(s, 235, 270, [('NOTAS', True), (f'• 6 apartamentos por pavimento, {f2(UL)} m² (lado esq.) e {f2(UR)} m² (lado dir.) ÚTEIS cada, o máximo que cabe.', False),
                     ('• Larguras livres: ' + ' · '.join(f2(r['w']) for r in rowsS[-1] + rowsS[1]) + ' m (todas ≥ 4,00 m).', False),
                     ('• Corredor de 1,20 m (mínimo); escada em U no lado de 13 m (lances de 0,50 m: a verificar).', False),
@@ -402,7 +395,7 @@ tabela(s, 235, 205, rows, [40, 28, 28, 32], fs=6, rh=5.6)
 figs.append(fig)
 
 # 5) cobertura
-fig, s, ax = floor_sheet(5, 4, 'PLANTA BAIXA · COBERTURA (LAZER)')
+fig, s, ax = floor_sheet(4, 4, 'PLANTA BAIXA · COBERTURA (LAZER)')
 for r in R:
     if r['floor'] == 4 and r['kind'] == 'churrasqueira':
         ax.add_patch(Rectangle(T((r['cx'] + r['w'] / 2, r['cz'] - r['d'] / 2)), r['w'], r['d'], fc='#e3d6c6', ec=INK, lw=.5, zorder=2))
@@ -415,7 +408,7 @@ figs.append(fig)
 
 # 6-8) apartamentos tipo
 for idx, k in enumerate((0, 1, 2)):
-    n = 6 + idx
+    n = 5 + idx
     fig, s = sheet(f"APARTAMENTO TIPO {'ABC'[idx]} (APTO {2 * k + 1:02d})", '1:50', n)
     rw = rowsS[-1][k]
     xr = (-rw['xi'] - 1.0, -rw['xo'] + 3.4); yr = (rw['z0'] - (1.2 if k == 0 else .8), rw['z1'] + (1.2 if k == 2 else .8))
@@ -456,33 +449,32 @@ for idx, k in enumerate((0, 1, 2)):
     figs.append(fig)
 
 # 9) corte esquemático (desnível)
-fig, s = sheet('CORTE ESQUEMÁTICO · DESNÍVEL DE 5,50 m', '1:125', 9)
-ax = plan_ax(fig, 40, 54, (-15.5, 14.5), (-7, 16.8), 125)
+fig, s = sheet('CORTE ESQUEMÁTICO · DESNÍVEL DE 5,50 m', '1:125', 8)
+ax = plan_ax(fig, 40, 54, (-15.5, 14.5), (-7, 14.5), 125)
 zN, zS = world[3][1], world[0][1]                                # rua da entrada (nível 0,00) e rua da loja (cota -5,50)
 ax.add_patch(Rectangle((zN - 3, -7), zP - (zN - 3), 7, fc='#d9d1b8', ec='none', zorder=1))
 ax.add_patch(Rectangle((zP, -7), zF + 3 - zP, 1.5, fc='#d9d1b8', ec='none', zorder=1))
 ax.plot([zN - 3, zP], [0, 0], color=INK, lw=1.3, zorder=3); ax.plot([zF, zF + 3], [-5.5, -5.5], color=INK, lw=1.3, zorder=3)
 ax.plot([zP, zF], [0, -5.5], color='#8a7a50', lw=.8, ls=(0, (5, 3)), zorder=1.5); ax.text(zP + 1.2, -.7, 'terreno natural (vizinhos)', fontsize=4.4, color='#6f6238', rotation=-24)
 for y0_, y1_, fc in [(-5.5, 0, '#dfe6ee')]: ax.add_patch(Rectangle((zP, y0_), zF - zP, y1_ - y0_, fc=fc, ec=INK, lw=.9, zorder=2))
-for i, (y0_, y1_) in enumerate([(0, 3), (3, 6), (6, 9), (9, 12)]):
-    ax.add_patch(Rectangle((zB, y0_), zF - zB, y1_ - y0_, fc='#f3f0e8' if i else '#e7e9ec', ec=INK, lw=.9, zorder=2))
+for i, (y0_, y1_) in enumerate([(0, 3), (3, 6), (6, 9)]):
+    ax.add_patch(Rectangle((zB, y0_), zF - zB, y1_ - y0_, fc='#f3f0e8', ec=INK, lw=.9, zorder=2))
     ax.add_patch(Rectangle((zB, y1_ - .15), zF - zB, .15, fc=WALL, ec=INK, lw=.4, zorder=3))
-ax.add_patch(Rectangle((zB, 12), zF - zB, .95, fc='#2b2d31', ec=INK, lw=.6, zorder=3))
-ax.plot([zB, zF], [16.3, 15.1], color='#2b2d31', lw=2.2, zorder=3)
-for zz, yy in [(zB + .3, 16.3 - .3 * 1.2 / (zF - zB)), (zF - .3, 15.1 + .3 * 1.2 / (zF - zB))]: ax.plot([zz, zz], [12.95, yy], color='#2b2d31', lw=1.4, zorder=3)
-for yv, lab in [(-5.5, 'cota -5,50 (loja)'), (0, 'nível 0,00 (entrada)'), (3, '+3,00'), (6, '+6,00'), (9, '+9,00'), (12, '+12,00 (cobertura)')]:
+ax.add_patch(Rectangle((zB, 9), zF - zB, .95, fc='#2b2d31', ec=INK, lw=.6, zorder=3))
+ax.plot([zB, zF], [13.3, 12.1], color='#2b2d31', lw=2.2, zorder=3)
+for zz, yy in [(zB + .3, 13.3 - .3 * 1.2 / (zF - zB)), (zF - .3, 12.1 + .3 * 1.2 / (zF - zB))]: ax.plot([zz, zz], [9.95, yy], color='#2b2d31', lw=1.4, zorder=3)
+for yv, lab in [(-5.5, 'cota -5,50 (loja)'), (0, 'nível 0,00 (entrada · 1º pav.)'), (3, '+3,00 (2º pav.)'), (6, '+6,00 (3º pav.)'), (9, '+9,00 (cobertura)')]:
     ax.plot([zF + .3, zF + 2.2], [yv, yv], color='#b3261e', lw=.6, zorder=4); ax.text(zF + 2.3, yv, lab, fontsize=5, va='center', color='#b3261e', weight='bold')
 dim_y = lambda x_, y0_, y1_, txt: (ax.plot([x_, x_], [y0_, y1_], color='#b3261e', lw=.5), ax.text(x_ + .15, (y0_ + y1_) / 2, txt, fontsize=5.4, rotation=90, va='center', color='#b3261e', weight='bold'))
 dim_y(zP - .6, -5.5, 0, '5,50')
-ax.text((zP + zF) / 2, -2.75, 'LOJA SUPREMO VEÍCULOS', fontsize=6, ha='center', weight='bold'); ax.text((zB + zF) / 2, 1.5, 'TÉRREO · CONDOMÍNIO', fontsize=6, ha='center', weight='bold')
-ax.text((zB + zF) / 2, 4.5, '1º PAVIMENTO · 6 APTOS', fontsize=6, ha='center'); ax.text((zB + zF) / 2, 7.5, '2º PAVIMENTO · 6 APTOS', fontsize=6, ha='center'); ax.text((zB + zF) / 2, 10.5, '3º PAVIMENTO · 6 APTOS', fontsize=6, ha='center')
+ax.text((zP + zF) / 2, -2.75, 'LOJA SUPREMO VEÍCULOS', fontsize=6, ha='center', weight='bold'); ax.text((zB + zF) / 2, 1.5, '1º PAVIMENTO · 6 APTOS', fontsize=6, ha='center'); ax.text((zB + zF) / 2, 4.5, '2º PAVIMENTO · 6 APTOS', fontsize=6, ha='center'); ax.text((zB + zF) / 2, 7.5, '3º PAVIMENTO · 6 APTOS', fontsize=6, ha='center')
 ax.text(zN - 1.2, 1.0, 'ENTRADA DO\nCONDOMÍNIO\n(11 m)', fontsize=5, ha='center', weight='bold'); ax.text(zF + 1.6, -4.7, 'RUA DA LOJA\n(13 m)', fontsize=5, ha='center', weight='bold')
 notes(s, 235, 270, [('NOTAS', True), ('• Corte esquemático ao longo do comprimento do lote (sentido entrada → loja), sem escala de espessuras.', False),
-                    ('• Terreno a 0,00 até a divisória da loja e descendo 5,50 m até a rua do lado de 13 m.', False), ('• Pé-direito 3,00 m por pavimento (laje de 15 cm); loja com pé-direito de 5,35 m.', False)])
+                    ('• Terreno a 0,00 até a divisória da loja e descendo 5,50 m até a rua do lado de 13 m.', False), ('• Pé-direito 3,00 m por pavimento (laje de 15 cm); loja com pé-direito de 5,35 m. Do lado de 13 m são 4 pavimentos (loja + 3); do lado de 11 m, 3 pavimentos.', False)])
 figs.append(fig)
 
 # 10) esquadrias e especificações
-fig, s = sheet('QUADRO DE ESQUADRIAS E ESPECIFICAÇÕES', 'S/ ESCALA', 10)
+fig, s = sheet('QUADRO DE ESQUADRIAS E ESPECIFICAÇÕES', 'S/ ESCALA', 9)
 agg = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0])
 cols = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}
 for f in range(6):
@@ -490,10 +482,10 @@ for f in range(6):
         for o in w.get('open', []):
             agg[(o['type'], round(o['s1'] - o['s0'], 2), round(o['y1'] - o['y0'], 2), round(o['y0'], 2))][f] += 1
 NM = {'door': 'Porta', 'window': 'Janela', 'glass': 'Porta de correr de vidro / cortina'}
-rows = [['TIPO', 'LARG. (m)', 'ALT. (m)', 'PEIT. (m)', 'LOJA', 'TÉRREO', '1º', '2º', '3º', 'COB.', 'TOTAL']]
+rows = [['TIPO', 'LARG. (m)', 'ALT. (m)', 'PEIT. (m)', 'LOJA', '1º', '2º', '3º', 'COB.', 'TOTAL']]
 for (t, wd, ht, sl), v in sorted(agg.items(), key=lambda kv: (kv[0][0], -kv[0][1])):
-    rows.append([NM[t], f2(wd), f2(ht), f2(sl), v[5], v[0], v[1], v[2], v[3], v[4], sum(v)])
-tabela(s, 32, 278, rows, [56, 20, 20, 20, 14, 16, 12, 12, 12, 14, 16], fs=5.6, rh=4.8)
+    rows.append([NM[t], f2(wd), f2(ht), f2(sl), v[5], v[1], v[2], v[3], v[4], sum(v)])
+tabela(s, 32, 278, rows, [56, 20, 20, 20, 14, 12, 12, 12, 14, 16], fs=5.6, rh=4.8)
 notes(s, 32, 278 - 4.8 * (len(rows) + 2), [('ESPECIFICAÇÕES (conforme modelo 3D)', True), ('• Fachada de entrada (11 m): granito preto absoluto, com cortina de vidro na largura do corredor/escada; só as lajes aparecem em granito preto.', False),
                                            ('• Fachada do lado de 13 m: granito preto (igual à entrada) (loja na cota -5,50 com vitrines). Placa SUPREMO VEÍCULOS na loja e placa delicada RESIDENCIAL SUPREMO na entrada.', False),
                                            ('• Paredes laterais externas e paredes dos corredores: textura cinza claro. Paredes das sacadas: gesso cor algodão egípcio.', False),
@@ -510,6 +502,6 @@ assert len(figs) == NSHEETS, len(figs)
 with PdfPages(O + 'Plantas_VM_Veiculos.pdf') as pdf:
     for i, fg in enumerate(figs):
         pdf.savefig(fg)
-        if i in (2, 3, 5, 8): fg.savefig(O + f'prev_{i + 1}.png', dpi=75)
+        if i in (2, 3, 7): fg.savefig(O + f'prev_{i + 1}.png', dpi=75)
         plt.close(fg)
 print('ok', len(figs))

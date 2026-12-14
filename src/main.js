@@ -172,7 +172,7 @@ function setPlanCut(on) {
 let view = 'fachada', floorSel = 'all', night = false;
 const cutEl = document.getElementById('cut'), dimsEl = document.getElementById('dims');
 const floorsEl = document.getElementById('floors');
-const FL = [['all', 'Todos'], [-1, 'Loja'], [0, 'Térreo'], [1, '1º'], [2, '2º'], [3, '3º'], [4, 'Cobertura']];
+const FL = [['all', 'Todos'], [-1, 'Loja'], [1, '1º (nível 0)'], [2, '2º'], [3, '3º'], [4, 'Cobertura']];
 for (const [v, label] of FL) {
   const b = document.createElement('button'); b.textContent = label; b.dataset.f = v;
   if (v === 'all') b.classList.add('on');
@@ -217,7 +217,7 @@ function refreshWallDims() {
 wallDimEl.onchange = () => { wd.key = '~'; refreshWallDims(); };
 const VIEW_NAMES = { fachada: 'FACHADA DA LOJA (13 m)', entrada: 'FACHADA DE ENTRADA (11 m)', iso: 'PERSPECTIVA ISOMÉTRICA', planta: 'PLANTA BAIXA', terreno: 'IMPLANTAÇÃO / TERRENO', walk: 'PERCURSO INTERNO' };
 function refreshUI() {
-  { const el = document.getElementById('tb-view'), fl = document.getElementById('tb-floor'); if (el) el.textContent = VIEW_NAMES[view] || ''; if (fl) fl.textContent = floorSel === 'all' ? 'TODOS' : floorSel === -1 ? 'LOJA (-5,50)' : floorSel === 0 ? 'TÉRREO' : floorSel === 4 ? 'COBERTURA' : floorSel + 'º PAV.'; }
+  { const el = document.getElementById('tb-view'), fl = document.getElementById('tb-floor'); if (el) el.textContent = VIEW_NAMES[view] || ''; if (fl) fl.textContent = floorSel === 'all' ? 'TODOS' : floorSel === -1 ? 'LOJA (-5,50)' : floorSel === 0 ? 'ENTRADA' : floorSel === 4 ? 'COBERTURA' : floorSel + 'º PAV.'; }
   refreshWallDims();
   document.querySelectorAll('#floors button').forEach(b => b.classList.toggle('on', b.dataset.f === String(floorSel)));
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
@@ -527,7 +527,7 @@ function buildPresentation() {
       ev: [[1.0, () => room03('Dormitório')], [3.2, () => room03('Banheiro')], [5.4, () => room03('Sala')]] },
     { d: 6, st: { view: 'iso', floor: 1 }, cam: move(A(sc), A(st), A(sc2), A(st)), cap: 'Interior: porcelanato polido, cozinha na parede da janela, cortinas e plantas' },
     { d: 5, st: { view: 'planta', floor: 0, plan: true }, cam: move([0, 38, .08], [0, 0, 0], [0, 34, 3], [0, 0, 0]), cap: 'Térreo: loja com carros e hall do condomínio com escada em granito preto absoluto' },
-    { d: 7, st: { view: 'iso', floor: 4 }, cam: move(fr(27, 5, 15.2), [0, 13.6, 0], fr(16, 2, 14.4), [0, 13.5, -5]), cap: 'Cobertura: lazer com 3 churrasqueiras, pia, 3 banheiros e telhado de zinco de uma água' },
+    { d: 7, st: { view: 'iso', floor: 4 }, cam: move(fr(27, 5, 15.2), [0, 10.6, 0], fr(16, 2, 14.4), [0, 10.5, -5]), cap: 'Cobertura: lazer com 3 churrasqueiras, pia, 3 banheiros e telhado de zinco de uma água' },
     { d: 7, st: { view: 'entrada', floor: 'all', night: true }, cam: move(bk(22, -7, 4.6), bk(-.5, 0, 6), bk(14, -3.2, 3.6), bk(-.5, 0, 5.6)), cap: 'À noite: arandelas e iluminação acesas' },
   ];
 }
