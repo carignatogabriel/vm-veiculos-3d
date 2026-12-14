@@ -523,7 +523,7 @@ function buildPresentation() {
     { d: 8, st: { view: 'terreno', floor: 'all', lot: true }, cam: move([0, 68, .1], [0, 0, 0], [0, 54, .1], [0, 0, 0]), cap: 'Terreno da matrícula: 13,00 m (loja) × 11,00 m (entrada) · lados 25,07 m e 21,85 m · 275 m²' },
     { d: 6, st: { view: 'entrada', floor: 'all' }, cam: orbit([BACK[0], 0, BACK[1]], 24, 5, 6, aN + .42, aN - .18, 6), cap: 'Entrada do condomínio pela frente de 11 m · sacadas dentro do lote' },
     { d: 7, st: { view: 'iso', floor: 'all' }, cam: orbit([0, 0, 0], 46, 24, 18, .55, 2.5, 5), cap: 'Laterais em cinza claro · sem janelas nas divisas · telhado de uma água' },
-    { d: 8, st: { view: 'planta', floor: 1, plan: true }, cam: move([0, 36, .08], [0, y1, 0], [0, 31, 5], [0, y1, 0]), cap: '6 apartamentos por andar · cozinha junto à janela · cotas em todas as paredes',
+    { d: 8, st: { view: 'planta', floor: 1, plan: true }, cam: move([0, 36, .08], [0, y1, 0], [0, 31, 5], [0, y1, 0]), cap: '6 apartamentos por andar · 2 quartos e jardim de inverno de 0,60 m · cotas em todas as paredes',
       ev: [[1.0, () => room03('Quarto')], [3.2, () => room03('Banheiro')], [5.4, () => room03('Sala')]] },
     { d: 6, st: { view: 'iso', floor: 1 }, cam: move(A(sc), A(st), A(sc2), A(st)), cap: 'Interior: porcelanato polido, cozinha na parede da janela, cortinas e plantas' },
     { d: 5, st: { view: 'planta', floor: -1, plan: true }, cam: move([0, 36, .08], [0, -5.5, 0], [0, 32, 3], [0, -5.5, 0]), cap: 'Loja Supremo Veículos na cota -5,50, sob o apartamento 1: entrada pela rua do lado de 13 m' },

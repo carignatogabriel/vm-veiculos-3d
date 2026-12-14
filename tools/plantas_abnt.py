@@ -21,8 +21,8 @@ zsI = zsF - LY['STAIR_LEN']
 
 # paleta viva
 COL = {'sala': '#f0e4cc', 'quarto': '#f3e9d9', 'banheiro': '#bfe0e6', 'varanda': '#d5dbe0', 'circulacao': '#e3e6ea', 'servico': '#ebe4d2', 'comercial': '#dfe6ee',
-       'wc': '#bfe0e6', 'lazer': '#e9f0e0', 'churrasqueira': '#e3d6c6'}
-NAMES = {'Sala com cozinha integrada': 'SALA COM COZINHA\nINTEGRADA', 'Quarto': 'QUARTO', 'Banheiro': 'BANHEIRO', 'Corredor': 'CORREDOR', 'Escada em U': 'ESCADA',
+       'wc': '#bfe0e6', 'jardim': '#d3e6c3', 'lazer': '#e9f0e0', 'churrasqueira': '#e3d6c6'}
+NAMES = {'Sala com cozinha integrada': 'SALA COM COZINHA\nINTEGRADA', 'Quarto 1': 'QUARTO 1', 'Quarto 2': 'QUARTO 2', 'Jardim de inverno': 'JARDIM DE\nINVERNO', 'Banheiro': 'BANHEIRO', 'Corredor': 'CORREDOR', 'Escada em U': 'ESCADA',
          'Hall + Escada do Condomínio': 'HALL + ESCADA', 'Bicicletário / Depósito': 'BICICLETÁRIO /\nDEPÓSITO', 'Lixo e Zeladoria': 'LIXO E\nZELADORIA',
          'Depósito do condomínio (sobre a loja)': 'DEPÓSITO DO\nCONDOMÍNIO', 'Casa de máquinas e reservatório (sobre a loja)': 'CASA DE MÁQUINAS\nE RESERVATÓRIO',
          'Supremo Veículos': 'SUPREMO VEÍCULOS', 'WC': 'WC', 'Sacada': 'SACADA', 'Área de lazer': 'ÁREA DE LAZER'}
@@ -437,12 +437,14 @@ for idx, k in enumerate((0, 1, 2)):
         elif r['kind'] == 'sala':
             ax.text(x, y - .3, f"SALA COM COZINHA INTEGRADA\n{f2(room_area(r))} m²", fontsize=6.6, ha='center', va='center', zorder=8, weight='bold', bbox=dict(fc='#ffffffb0', ec='none', pad=1.2))
         elif r['kind'] == 'quarto':
-            ax.text(x + .35, y, f"QUARTO\n{f2(room_area(r))} m²", fontsize=6.6, ha='center', va='center', zorder=8, weight='bold', bbox=dict(fc='#ffffffb0', ec='none', pad=1.2))
+            ax.text(x, y, f"{r['name'].upper()}\n{f2(room_area(r))} m²", fontsize=5.6, ha='center', va='center', zorder=8, weight='bold', bbox=dict(fc='#ffffffb0', ec='none', pad=1.0))
+        elif r['kind'] == 'jardim':
+            ax.text(x, y, f"JARDIM DE INVERNO · 0,60 m\n{f2(room_area(r))} m²", fontsize=4.4, ha='center', va='center', zorder=8, weight='bold', rotation=90, color='#2f5a22')
         else:
-            ax.text(x, y, f"BANHEIRO\n{f2(room_area(r))} m²", fontsize=5.4, ha='center', va='center', zorder=8, weight='bold', bbox=dict(fc='#ffffffb0', ec='none', pad=.8))
+            ax.text(x, y, f"BANHEIRO\n{f2(room_area(r))} m²", fontsize=5.0, ha='center', va='center', zorder=8, weight='bold', bbox=dict(fc='#ffffffb0', ec='none', pad=.8))
     xo, xi = rw['xo'], rw['xi']
     dim(ax, (xi, rw['z1'] + .55), (xo, rw['z1'] + .55), 0, f2(abs(xo - xi)), 6.5, side=1)
-    pts = sorted({round(v, 3) for r in mine if r['kind'] in ('sala', 'quarto') for v in (r['cz'] - r['d'] / 2, r['cz'] + r['d'] / 2)})
+    pts = sorted({round(v, 3) for r in mine if r['kind'] in ('sala', 'quarto', 'jardim') for v in (r['cz'] - r['d'] / 2, r['cz'] + r['d'] / 2)})
     for i in range(len(pts) - 1):
         dim(ax, (xo, pts[i]), (xo, pts[i + 1]), 1.9, f2(pts[i + 1] - pts[i]), 6.2, side=-1)
     dim(ax, (xo, pts[0]), (xo, pts[-1]), 2.9, f2(pts[-1] - pts[0]), 6.2, side=-1)
@@ -456,7 +458,9 @@ for idx, k in enumerate((0, 1, 2)):
     tabela(s, 235, 270, rows, [80, 30], fs=6.2, rh=6)
     extra = [('• Sacada com 0,70 m (guarda-corpo de vidro, paredes em gesso algodão egípcio, LED no teto).', False)] if k != 1 else [('• Apartamento interno: sem sacada e sem fachada externa.', False)]
     notes(s, 235, 215, [('NOTAS', True), (f'• Apartamento {2 * k + 1:02d} (lado esquerdo); o {2 * k + 2:02d} é espelhado.', False),
-                        ('• Portas 0,72 × 2,10 m. Janelas: cozinha e quarto 1,20 × 1,00 m; banheiro maxim-ar 0,60 × 0,60 m.', False),
+                        ('• Portas 0,72 × 2,10 m. Janelas: cozinha e quarto 1 (corredor) 1,20 × 1,00 m; quarto 2 (jardim) 1,20 × 1,00 m; banheiro (jardim) maxim-ar 0,60 × 0,60 m.', False),
+                        ('• 2 quartos por apartamento. Jardim de inverno de 0,60 m ao longo da parede lateral externa: as janelas do quarto 2 e do banheiro abrem para ele (precisa de abertura zenital/poço de ventilação).', False),
+                        ('• A metragem total do apartamento não mudou em relação à planta de 1 quarto; só a divisão interna.', False),
                         ('• Forro de gesso rebaixado a 2,70 m com LED embutido.', False)] + extra)
     figs.append(fig)
 
@@ -514,6 +518,6 @@ assert len(figs) == NSHEETS, len(figs)
 with PdfPages(O + 'Plantas_VM_Veiculos.pdf') as pdf:
     for i, fg in enumerate(figs):
         pdf.savefig(fg)
-        if i in (2, 3, 7): fg.savefig(O + f'prev_{i + 1}.png', dpi=75)
+        if i in (2, 3, 4, 5, 7): fg.savefig(O + f'prev_{i + 1}.png', dpi=75)
         plt.close(fg)
 print('ok', len(figs))

@@ -3,7 +3,7 @@ import { M, signMaterial, CAP_MATS } from './mats.js';
 import { ceilingPoly, box, cyl, sph, beam, floorPlane, floorPoly, prism, slabPoly, wall, mergeStatic, setWallSink } from './geo.js';
 import * as F from './furniture.js';
 import { computeLayout, LOCAL_LOT, WORLD_LOT, LOT_AREA, THETA, shrink, edgeZ, edgeX, C_W, T_COR, T_ROW, T_EXT, T_END, T_GUARD, BD, STAIR_LEN, DEED, FOOT_Z, SETBACK } from './layout.js';
-import { aptPlan, BW, BL, DOOR_W, DOOR_H, WIN } from './aptplan.js';
+import { aptPlan, DOOR_W, DOOR_H, WIN } from './aptplan.js';
 
 export { setNightMaterials } from './mats.js';
 
@@ -176,7 +176,7 @@ export function buildBuilding() {
     return poly;
   }
 
-  const FURN = { fridge: () => F.fridge(), tv: (i) => F.tvUnit(i.lw), sofa: (i) => F.sofa(i.lw), coffee: () => F.coffeeTable(), plant: () => F.plant(.9), toilet: () => F.toilet(), shower: () => F.shower(.8), basin: () => F.basin(), bed: () => F.bed(), night: () => F.nightstand(), wardrobe: () => F.wardrobe(1.1), kitchen: (i) => F.kitchen(i.lw) };
+  const FURN = { fridge: () => F.fridge(), tv: (i) => F.tvUnit(i.lw), sofa: (i) => F.sofa(i.lw), coffee: () => F.coffeeTable(), plant: () => F.plant(.9), toilet: () => F.toilet(), shower: () => F.shower(.8), basin: () => F.basin(), bed: () => { const b = F.bed(); b.scale.set(.9, 1, .9); return b; }, night: () => F.nightstand(), wardrobe: (i) => F.wardrobe(i.lw), kitchen: (i) => F.kitchen(i.lw) };
 
   /* ================= PAVIMENTOS RESIDENCIAIS ================= */
   for (let f = 1; f <= 3; f++) {
@@ -237,7 +237,6 @@ export function buildBuilding() {
         const seg = (sa, sb, o) => { const za = zOf(sa), zb = zOf(sb); op.push({ s0: Math.min(za, zb) - pa[1], s1: Math.max(za, zb) - pa[1], ...o }); };
         seg(A.door[0], A.door[1], { y0: 0, y1: DOOR_H, type: 'door', toward: [sd, 0], leaf: 'main' });
         seg(A.kwin[0], A.kwin[1], { y0: WIN.kitchen.sill, y1: WIN.kitchen.sill + WIN.kitchen.h, type: 'window', curtain: [sd, 0] });
-        seg(A.bwin[0], A.bwin[1], { y0: WIN.bath.sill, y1: WIN.bath.sill + WIN.bath.h, type: 'window', maximar: true });
         seg(A.bedwin[0], A.bedwin[1], { y0: WIN.bedroom.sill, y1: WIN.bedroom.sill + WIN.bedroom.h, type: 'window', curtain: [sd, 0] });
       });
       wall(g, pa, [XW[sd], edgeZ(Mid, 0, XW[sd])], { t: T_COR, y0, h: HW, mat: M.grayLight, open: op });
@@ -248,16 +247,17 @@ export function buildBuilding() {
     setWallSink(null);
   }
 
-  /* ---- um apartamento (planta em aptplan.js: sem colisões entre móveis, portas e louças) ---- */
+  /* ---- um apartamento de 2 QUARTOS (planta em aptplan.js: sem colisões entre móveis, portas e louças) ---- */
   function buildApt(g, f, rw, sd, k, y0, tag) {
     const back = k !== 2, endRow = k !== 1, w = rw.w, l = rw.l, sx = sd, xi = XI[sd];
-    const A = aptPlan(w, l), { sw } = A;
+    const A = aptPlan(w, l), { sw, T, free, TG, JW, sJ0, s0b, s1b, uB0, uWo, ua } = A;
     const n = k * 2 + (sd < 0 ? 1 : 2), apt = `Apto ${String(n).padStart(2, '0')}`;
     const P = (u, s) => [xi + sx * u, back ? rw.z0 + s : rw.z1 - s];
     const dz = back ? 1 : -1;
     const dirW = (du, ds) => [sx * du, dz * ds];
     const rectW = (u0, s0, u1, s1) => { const a = P(u0, s0), b = P(u1, s1); return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])]; };
     const W_ = (a, b, o) => wall(g, a, b, { y0, h: HW, ...o });
+    const door = (u0, u1, toward) => ({ s0: u0, s1: u1, y0: 0, y1: DOOR_H, type: 'door', toward });
 
     // sacada dentro do lote + parede de fundo da sala (gesso algodão egípcio) com porta de correr de vidro
     const zEnd = back ? rw.z0 : rw.z1;
@@ -266,27 +266,37 @@ export function buildBuilding() {
       W_([Math.min(xi, rw.xo), zEnd], [Math.max(xi, rw.xo), zEnd], { t: T_COR, mat: M.cotton, open: [{ s0: .35, s1: Math.abs(rw.xo - xi) - .35, y0: 0, y1: 2.35, type: 'glass', curtain: [0, dz] }] });
     }
 
-    // divisória sala × quarto (porta 0,72 × 2,10 abrindo para o quarto) e banheiro dentro do quarto (porta abrindo para o quarto)
-    W_(P(0, sw), P(w, sw), { t: .12, mat: M.wallIn, open: [{ s0: A.partDoor[0], s1: A.partDoor[1], y0: 0, y1: DOOR_H, type: 'door', toward: dirW(0, 1) }] });
-    W_(P(BW, sw), P(BW, sw + BL), { t: .1, mat: M.wallIn });
-    W_(P(0, sw + BL), P(BW, sw + BL), { t: .1, mat: M.wallIn, open: [{ s0: A.bathDoor[0], s1: A.bathDoor[1], y0: 0, y1: DOOR_H, type: 'door', toward: dirW(0, 1) }] });
+    // divisória sala × quartos (2 portas 0,72 × 2,10 abrindo para os quartos) e divisória entre os quartos
+    W_(P(0, sw), P(free, sw), { t: T, mat: M.wallIn, open: [door(A.qaDoor[0], A.qaDoor[1], dirW(0, 1)), door(A.qbDoor[0], A.qbDoor[1], dirW(0, 1))] });
+    W_(P(ua, sw + T / 2), P(ua, l), { t: T, mat: M.wallIn });
+    // banheiro recuado dentro da sala (encostado na parede do jardim): 3 paredes, porta na parede sul abrindo para a circulação
+    W_(P(uWo, s0b - T / 2), P(free, s0b - T / 2), { t: T, mat: M.wallIn });
+    W_(P(uB0 - T / 2, s0b - T), P(uB0 - T / 2, s1b + T), { t: T, mat: M.wallIn });
+    W_(P(uWo, s1b + T / 2), P(free, s1b + T / 2), { t: T, mat: M.wallIn, open: [door(A.bathDoor[0] - uWo, A.bathDoor[1] - uWo, dirW(0, 1))] });
+    // JARDIM DE INVERNO (0,60 m) ao longo da parede lateral externa: parede com as janelas do QUARTO 2 e do BANHEIRO + fechamento da ponta
+    W_(P(free + TG / 2, sJ0), P(free + TG / 2, l), { t: TG, mat: M.cotton, open: [
+      { s0: A.qbwin[0] - sJ0, s1: A.qbwin[1] - sJ0, y0: WIN.bedroom.sill, y1: WIN.bedroom.sill + WIN.bedroom.h, type: 'window', curtain: dirW(-1, 0) },
+      { s0: A.bwin[0] - sJ0, s1: A.bwin[1] - sJ0, y0: WIN.bath.sill, y1: WIN.bath.sill + WIN.bath.h, type: 'window', maximar: true }] });
+    W_(P(free, sJ0), P(w, sJ0), { t: T, mat: M.cotton });
 
     // pisos
-    const bathR = rectW(0, sw + .06, BW - .06, sw + BL - .06), livR = rectW(0, 0, w, sw - .06);
-    const flat = (r) => [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2, r[1] - r[0], r[3] - r[2]];
-    { const [cx, cz, ww, dd] = flat(bathR); floorPlane(g, cx, cz, ww, dd, y0 + .02, M.tileBath); }
-    { const [cx, cz, ww, dd] = flat(livR); floorPlane(g, cx, cz, ww, dd, y0 + .02, M.porcelain); }
-    const bedLocal = [[BW + .06, sw + .06], [w, sw + .06], [w, l], [0, l], [0, sw + BL], [BW + .06, sw + BL]];
-    floorPoly(g, bedLocal.map(([u, s]) => P(u, s)), y0 + .02, M.porcelain);
+    const polyW = (pts) => pts.map(([u, s]) => P(u, s));
+    const zr = (z) => [[z.u0, z.s0], [z.u1, z.s0], [z.u1, z.s1], [z.u0, z.s1]];
+    const Z = A.zones, livW = polyW(A.livPoly), qaW = polyW(zr(Z.qa)), qbW = polyW(zr(Z.qb)), bathW = polyW(zr(Z.bath)), jardW = polyW(zr(Z.jard));
+    floorPoly(g, livW, y0 + .02, M.porcelain); floorPoly(g, qaW, y0 + .02, M.porcelain); floorPoly(g, qbW, y0 + .02, M.porcelain);
+    floorPoly(g, bathW, y0 + .02, M.tileBath); floorPoly(g, jardW, y0 + .02, M.grass);
+    // vegetação do jardim de inverno
+    for (const s of [sJ0 + .55, (sJ0 + l) / 2, l - .55]) { const pl = F.plant(.55); const [x, z] = P(w - JW / 2, s); pl.position.set(x, y0 + .02, z); g.add(pl); }
+    // clarabóia (painel de luz) sobre o jardim
+    ceilingPoly(g, jardW, y0 + HW - .002, M.led);
 
-    // ambientes (hover) e áreas úteis
-    const livArea = w * (sw - .06), bedArea = w * (l - sw - .06) - (BW + .06) * BL, bathArea = (BW - .06) * (BL - .12), total = livArea + bedArea + bathArea;
-    const label = `${apt} · ${tag} · ${f2(total)} m² úteis`;
+    // ambientes (hover) e áreas: a metragem TOTAL do apto é a mesma da planta de 1 quarto
+    const total = A.area.total, label = `${apt} · ${tag} · ${f2(total)} m² úteis`;
     const bb = (r) => ({ cx: (r[0] + r[1]) / 2, cz: (r[2] + r[3]) / 2, w: r[1] - r[0], d: r[3] - r[2] });
-    if (f === 1) info.apts.push({ apt, w, l, util: total, liv: livArea, bed: bedArea, bath: bathArea, sw, BW, BL, bedLen: A.bedLen });
-    addRoom({ name: 'Quarto', floor: f, ...bb(rectW(0, sw + .06, w, l)), y: y0 + .06, aptName: label, kind: 'quarto', area: bedArea, poly: bedLocal.map(([u, s]) => P(u, s)) });
-    addRoom({ name: 'Banheiro', floor: f, ...bb(bathR), y: y0 + .06, aptName: label, kind: 'banheiro', area: bathArea });
-    addRoom({ name: 'Sala com cozinha integrada', floor: f, ...bb(livR), y: y0 + .06, aptName: label, kind: 'sala', area: livArea, poly: [[0, 0], [w, 0], [w, sw - .06], [0, sw - .06]].map(([u, s]) => P(u, s)) });
+    if (f === 1) info.apts.push({ apt, w, l, util: total, liv: A.area.liv, bed: A.area.qa + A.area.qb, qa: A.area.qa, qb: A.area.qb, bath: A.area.bath, jard: A.area.jard, sw, BW: A.BW, BL: A.BL, bedLen: A.bedLen });
+    const room = (name, kind, pts, area) => { const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]); addRoom({ name, floor: f, ...bb([Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]), y: y0 + .06, aptName: label, kind, area, poly: pts }); };
+    room('Quarto 1', 'quarto', qaW, A.area.qa); room('Quarto 2', 'quarto', qbW, A.area.qb); room('Banheiro', 'banheiro', bathW, A.area.bath);
+    room('Jardim de inverno', 'jardim', jardW, A.area.jard); room('Sala com cozinha integrada', 'sala', livW, A.area.liv);
     regDim(f, P(0, 0), P(w, 0), 0); regDim(f, P(0, l), P(w, l), 0);
 
     // móveis e louças (posições de aptplan.js)
@@ -296,13 +306,18 @@ export function buildBuilding() {
       obj.position.set(x, y0 + .02, z); obj.rotation.y = Math.atan2(fx, fz); g.add(obj);
       furn.push({ floor: f, k: it.k, x, z, yaw: obj.rotation.y, lw: it.lw, ld: it.ld, apt });
     }
-    { const [x, z] = P(w - 1.55, (.55 + (sw - .75)) / 2); const r = F.rug(1.5, 1.2, M.fabSage); r.position.set(x, y0 + .02, z); r.rotation.y = Math.atan2(...dirW(1, 0)); g.add(r); }
-    // teto de gesso rebaixado com LED: spots na sala, no quarto e no banheiro; fita nas bordas
+    { const [x, z] = P(A.rug.u, A.rug.s); const r = F.rug(A.rug.w, A.rug.d, M.fabSage); r.position.set(x, y0 + .02, z); r.rotation.y = Math.atan2(...dirW(0, 1)); g.add(r); }
+    // teto de gesso rebaixado com LED (o jardim fica de fora): spots na sala, nos 2 quartos e no banheiro; fita nas bordas
     { const sp = [], gw = Math.max(2, Math.round(w / 1.5)), ns = Math.max(2, Math.round(sw / 1.4));
-      for (let i = 0; i < gw; i++) for (let j = 0; j < ns; j++) sp.push(P(.7 + (i + .5) * (w - 1.2) / gw, .55 + (j + .5) * (sw - .9) / ns));
-      for (const [u, s] of [[BW + .6, sw + 1.0], [w - .8, sw + 1.0], [BW + .6, l - .6], [w - .8, l - .6], [BW / 2, sw + BL / 2]]) sp.push(P(u, s));
-      const r = rectW(0, 0, w, l), q = .16, e = [[r[0] + q, r[2] + q, r[1] - q, r[2] + q], [r[0] + q, r[3] - q, r[1] - q, r[3] - q], [r[0] + q, r[2] + q, r[0] + q, r[3] - q], [r[1] - q, r[2] + q, r[1] - q, r[3] - q]];
-      drywall(g, y0, [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]], sp, e); }
+      for (let i = 0; i < gw; i++) for (let j = 0; j < ns; j++) {
+        const u = .7 + (i + .5) * (w - 1.2) / gw, s = .55 + (j + .5) * (sw - .9) / ns;
+        if (s > sJ0 - .1 && u > uWo - .35) continue;                                                   // fora do banheiro/jardim
+        sp.push(P(u, s));
+      }
+      for (const z of [Z.qa, Z.qb]) sp.push(P((z.u0 + z.u1) / 2, (z.s0 + z.s1) / 2));
+      sp.push(P((Z.bath.u0 + Z.bath.u1) / 2, (Z.bath.s0 + Z.bath.s1) / 2));
+      const q = .16, E = (u0, s0, u1, s1) => [...P(u0, s0), ...P(u1, s1)], e = [E(q, q, w - q, q), E(q, q, q, l - q), E(q, l - q, free - q, l - q)];
+      drywall(g, y0, polyW([[0, 0], [w, 0], [w, sJ0], [free, sJ0], [free, l], [0, l]]), sp, e); }
   }
 
   /* ================= ENTRADA (nível 0,00): pátio frontal (recuo de 1,00 m), portão de entrada e medidores ================= */
