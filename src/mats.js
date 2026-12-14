@@ -193,3 +193,30 @@ export function setNightMaterials(night) {
   M.glass.emissiveIntensity = night ? .22 : 0;
   M.glass.needsUpdate = true;
 }
+
+/* ============ ESTILO TÉCNICO (CAD / ABNT): cores chapadas, sem textura, como "cores consistentes" do Revit ============ */
+const FLAT = {
+  graniteBlack: '#2b2d31', graniteWhite: '#f3f3f1', grayLight: '#d0d3d6', brickExp: '#b8664d', wall: '#f5f5f3', wallIn: '#efefed',
+  slab: '#dcdee0', concrete: '#d3d5d8', porcelain: '#ececea', porcelainCorr: '#e3e4e6', zinc: '#3b3e43',
+  grass: '#e9ebed', sidewalk: '#d8dadd', asphalt: '#c3c6ca',
+};
+const _orig = new Map();
+let _techOn = false;
+export const isTech = () => _techOn;
+export function setTechMaterials(on) {
+  _techOn = on;
+  for (const [name, m] of Object.entries(M)) {
+    if (!m || !m.isMeshStandardMaterial || m.transparent || m.alphaTest > 0 || !(m.map || FLAT[name])) continue;
+    if (!_orig.has(m)) _orig.set(m, { map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap, metalnessMap: m.metalnessMap, color: m.color.clone(), roughness: m.roughness, metalness: m.metalness });
+    const o = _orig.get(m);
+    if (on) {
+      m.map = m.normalMap = m.roughnessMap = m.aoMap = m.metalnessMap = null; m.color.set(FLAT[name] || '#dadcde'); m.roughness = .92; m.metalness = 0;
+      m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1;
+    } else {
+      Object.assign(m, { map: o.map, normalMap: o.normalMap, roughnessMap: o.roughnessMap, aoMap: o.aoMap, metalnessMap: o.metalnessMap, roughness: o.roughness, metalness: o.metalness }); m.color.copy(o.color);
+      m.polygonOffset = false;
+    }
+    m.needsUpdate = true;
+  }
+}
+export const EDGE_MATS = ['grayLight', 'wall', 'wallIn', 'graniteBlack', 'graniteWhite', 'brickExp', 'slab', 'concrete'].map((n) => M[n]).filter(Boolean);

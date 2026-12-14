@@ -10,6 +10,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { SSAARenderPass } from 'three/examples/jsm/postprocessing/SSAARenderPass.js';
 import { THETA, buildBuilding, getRooms, getInfo, getNightLights, placeCars, setPlanMode, setNightMaterials, L, LOT, lotCenter, lotContains, getBuilding, getDimWalls, DEED } from './build.js';
+import { setTechMaterials, EDGE_MATS, M as MATS } from './mats.js';
 
 const COARSE = matchMedia('(pointer:coarse)').matches;
 const NARROW = matchMedia('(max-width:720px)');
@@ -41,7 +42,7 @@ new RGBELoader().load(`${import.meta.env.BASE_URL}hdr/sky.hdr`, (hdr) => {
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
   skyTex = hdr;
-  if (!night) scene.background = hdr;
+  if (!night && !tech) scene.background = hdr;
   renderer.shadowMap.needsUpdate = true; wake();
 });
 
@@ -198,7 +199,7 @@ function refreshWallDims() {
   wd.labels.forEach((l) => l.el.remove()); wd.labels = [];
   if (!on) { wake(); return; }
   const list = getDimWalls()[floorSel] || [], y = L[floorSel] + .06, g = new THREE.Group(), seen = new Set();
-  const mat = new THREE.MeshBasicMaterial({ color: 0xe8b341, depthTest: false, transparent: true });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xc62828, depthTest: false, transparent: true });
   for (const w of list) {
     const k1 = [w.a[0], w.a[1], w.b[0], w.b[1]].map((v) => v.toFixed(2)).join(), k2 = [w.b[0], w.b[1], w.a[0], w.a[1]].map((v) => v.toFixed(2)).join();
     if (seen.has(k1) || seen.has(k2)) continue; seen.add(k1);
@@ -212,19 +213,46 @@ function refreshWallDims() {
   wd.group = g; B.add(g); wake();
 }
 wallDimEl.onchange = () => { wd.key = '~'; refreshWallDims(); };
+const VIEW_NAMES = { fachada: 'FACHADA DOS FUNDOS (LOJA)', entrada: 'FACHADA FRONTAL (ENTRADA)', iso: 'PERSPECTIVA ISOMÉTRICA', planta: 'PLANTA BAIXA', terreno: 'IMPLANTAÇÃO / TERRENO', walk: 'PERCURSO INTERNO' };
 function refreshUI() {
+  { const el = document.getElementById('tb-view'), fl = document.getElementById('tb-floor'); if (el) el.textContent = VIEW_NAMES[view] || ''; if (fl) fl.textContent = floorSel === 'all' ? 'TODOS' : floorSel === 0 ? 'TÉRREO' : floorSel === 4 ? 'COBERTURA' : floorSel + 'º PAV.'; }
   refreshWallDims();
   document.querySelectorAll('#floors button').forEach(b => b.classList.toggle('on', b.dataset.f === String(floorSel)));
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
   document.querySelectorAll('[data-light]').forEach(b => b.classList.toggle('on', (b.dataset.light === 'night') === night));
 }
+/* ---------- ESTILO TÉCNICO (CAD/ABNT): fundo branco, cores chapadas e arestas em linha fina ---------- */
+let tech = new URLSearchParams(location.search).get('style') !== 'real';
+const edgeGroups = [];
+function ensureEdges() {
+  if (edgeGroups.length) return;
+  const dark = new THREE.LineBasicMaterial({ color: '#15171a' }), light = new THREE.LineBasicMaterial({ color: '#8d939b' });
+  for (const grp of [...floors, roofG]) {
+    const lg = new THREE.Group(); lg.userData.noAO = true;
+    for (const o of grp.children.filter((c) => c.isMesh && EDGE_MATS.includes(c.material))) {
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), o.material === MATS.graniteBlack ? light : dark);
+      e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); e.frustumCulled = false; lg.add(e);
+    }
+    grp.add(lg); edgeGroups.push(lg);
+  }
+}
+function applyLook() {
+  setTechMaterials(tech); hemi.color.set(tech ? '#ffffff' : '#cfe3ff'); hemi.groundColor.set(tech ? '#c9cbcf' : '#8a7a66');
+  if (tech) ensureEdges();
+  edgeGroups.forEach((g) => { g.visible = tech; });
+  setNight(night);
+  document.querySelectorAll('[data-style]').forEach((b) => b.classList.toggle('on', (b.dataset.style === 'tech') === tech));
+  document.body.classList.toggle('tech', tech);
+}
 function setNight(on) {
   night = on; const c = on ? NIGHT : DAY;
-  scene.background = (on || !skyTex) ? new THREE.Color(c.bg) : skyTex; scene.fog.color.set(c.bg);
+  const bgc = (tech && !on) ? '#f1f2f3' : c.bg;
+  scene.background = (on || !skyTex || tech) ? new THREE.Color(bgc) : skyTex; scene.fog.color.set(bgc);
   sun.intensity = c.sun; fill.intensity = on ? .08 : .75; hemi.intensity = c.hemi; scene.environmentIntensity = c.env; renderer.toneMappingExposure = c.exp;
   setNightMaterials(on); getNightLights().forEach(l => { l.intensity = on ? l.userData.I : 0; }); renderer.shadowMap.needsUpdate = true; refreshUI(); wake();
 }
 document.querySelectorAll('[data-light]').forEach(b => b.onclick = () => setNight(b.dataset.light === 'night'));
+document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { tech = b.dataset.style === 'tech'; applyLook(); });
 
 const HELP_ORBIT = COARSE ? '1 dedo: girar · 2 dedos: zoom e mover · toque num ambiente: medidas' : 'Arraste: girar · Scroll: zoom · Botão direito: mover · Passe o mouse num ambiente: medidas';
 const HELP_WALK = COARSE ? 'Joystick: andar · arraste a tela: olhar · toque num ambiente: medidas' : 'Arraste: olhar · W A S D / setas: andar · Shift: correr';
@@ -334,14 +362,14 @@ const hitGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 for (const r of rooms) {
   let geo = hitGeo;
   if (r.poly) { geo = new THREE.ShapeGeometry(new THREE.Shape(r.poly.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2); }
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xe8b341, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc62828, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   if (r.poly) m.position.set(0, r.y, 0); else { m.scale.set(r.w, 1, r.d); m.position.set(r.cx, r.y, r.cz); }
   m.userData.room = r; m.visible = false; r.mesh = m; hitGroup.add(m);
 }
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 const tip = document.getElementById('tip'), labelsEl = document.getElementById('labels');
 let cur = null, dimObj = null, anim = 0;
-const dimMat = new THREE.MeshBasicMaterial({ color: 0xe8b341, depthTest: false, transparent: true });
+const dimMat = new THREE.MeshBasicMaterial({ color: 0xc62828, depthTest: false, transparent: true });
 const areaOf = (r) => r.area ?? r.w * r.d;
 
 function makeDims(r) {
@@ -415,7 +443,7 @@ canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hi
 
 /* ---------- animação das dimensões do TERRENO ---------- */
 const lot = { group: null, items: [], labels: [], fill: null, t0: 0, active: false, fillMat: null };
-const lotMat = new THREE.MeshBasicMaterial({ color: 0xe8b341, depthTest: false, transparent: true });
+const lotMat = new THREE.MeshBasicMaterial({ color: 0xc62828, depthTest: false, transparent: true });
 function lotLine(a, b, t0, dur) {            // linha dourada que "cresce" de a para b
   const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
   const pivot = new THREE.Group(); pivot.position.set(a[0], .12, a[1]); pivot.rotation.y = Math.atan2(-dz, dx);
@@ -444,7 +472,7 @@ function startLot(delayMs) {
   lotLabel(`<b>Área do terreno</b><span>${LOT.area.toFixed(2).replace('.', ',')} m²</span>`, [0, .3, 0], s0 + T * 6.4, 'area');
   lotLabel('RUA PADRE SABÓIA DE MEDEIROS', [FRONT[0] + NF[0] * 8, .1, FRONT[1] + NF[1] * 8], s0 + T * .9, 'street');
   lotLabel('RUA DO CONDOMÍNIO', [BACK[0] + NB[0] * 8, .1, BACK[1] + NB[1] * 8], s0 + T * 3.4, 'street');
-  lot.fillMat = new THREE.MeshBasicMaterial({ color: 0xe8b341, transparent: true, opacity: 0, depthWrite: false });
+  lot.fillMat = new THREE.MeshBasicMaterial({ color: 0xc62828, transparent: true, opacity: 0, depthWrite: false });
   const sh = new THREE.Shape(LOT.pts.map(([x, z]) => new THREE.Vector2(x, -z)));
   lot.fill = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), lot.fillMat); lot.fill.position.y = .06; lot.group.add(lot.fill);
   lot.t0 = performance.now(); lot.active = true; wake();
@@ -655,7 +683,7 @@ function loop(now) {
   adaptRes(dt);
 }
 applyFloors(); refreshUI(); setPlanCut(false);
-goView('entrada', true); helpEl.classList.remove('gone');
+applyLook(); goView('entrada', true); helpEl.classList.remove('gone');
 // atalhos por URL: ?view=fachada|entrada|iso|planta|terreno|walk  &floor=all|0..4  &night=1  &cut=0
 {
   const qs = new URLSearchParams(location.search);
