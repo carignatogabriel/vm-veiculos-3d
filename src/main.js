@@ -260,7 +260,7 @@ const HELP_ORBIT = COARSE ? '1 dedo: girar · 2 dedos: zoom e mover · toque num
 const HELP_WALK = COARSE ? 'Joystick: andar · arraste a tela: olhar · toque num ambiente: medidas' : 'Arraste: olhar · W A S D / setas: andar · Shift: correr';
 const HELP_LOT = 'Terreno da matrícula 67.124 · 13,00 m (loja) · 11,00 m (entrada do condomínio) · laterais 25,07 m e 21,85 m · 275,00 m²';
 const helpEl = document.getElementById('help');
-const flr = () => (floorSel === 'all' ? 0 : floorSel);
+const flr = () => (floorSel === 'all' ? 1 : floorSel);
 
 /* enquadramento proporcional à tela: afasta a câmera até a meia-largura "need" caber */
 const fitState = { base: 20, need: 8.5 };
@@ -294,10 +294,10 @@ function goView(v, instant) {
     startLot(instant ? 0 : 700);
   }
   if (v === 'walk') {
-    if (floorSel === 'all') { floorSel = 0; applyFloors(); }
+    if (floorSel === 'all') { floorSel = 1; applyFloors(); }
     const y = LV(flr());
-    const sp = flr() === 0 ? atFront(-3.5, 0, y + 1.6) : toW(INFO.xc, y + 1.6, 0);
-    walk.pos.copy(sp); walk.yaw = flr() === 0 ? Math.atan2(NF[0], NF[1]) : THETA; walk.pitch = 0;
+    const sp = toW(INFO.xc, y + 1.6, 0);
+    walk.pos.copy(sp); walk.yaw = THETA; walk.pitch = 0;
     flyTo(walk.pos.clone(), walk.pos.clone().add(V(0, 0, -1)), 700);
   }
   setPlanCut(v === 'planta');
@@ -519,14 +519,14 @@ function buildPresentation() {
   const A = (v) => [v.x, v.y, v.z];
   const fr = (n, lat, y) => A(atFront(n, lat, y)), bk = (n, lat, y) => A(atBack(n, lat, y));
   return [
-    { d: 6, st: { view: 'fachada', floor: 'all' }, cam: move(fr(29, 11, 5.5), fr(-.5, 0, 6), fr(20, 4, 6.5), fr(-.5, 0, 6)), cap: 'VM Veículos · loja no térreo e 3 pavimentos · fachadas em granito preto e branco' },
+    { d: 6, st: { view: 'fachada', floor: 'all' }, cam: move(fr(29, 11, 5.5), fr(-.5, 0, 6), fr(20, 4, 6.5), fr(-.5, 0, 6)), cap: 'Supremo Veículos · loja na cota -5,50 e 3 pavimentos de apartamentos · fachadas em granito preto' },
     { d: 8, st: { view: 'terreno', floor: 'all', lot: true }, cam: move([0, 68, .1], [0, 0, 0], [0, 54, .1], [0, 0, 0]), cap: 'Terreno da matrícula: 13,00 m (loja) × 11,00 m (entrada) · lados 25,07 m e 21,85 m · 275 m²' },
     { d: 6, st: { view: 'entrada', floor: 'all' }, cam: orbit([BACK[0], 0, BACK[1]], 24, 5, 6, aN + .42, aN - .18, 6), cap: 'Entrada do condomínio pela frente de 11 m · sacadas dentro do lote' },
-    { d: 7, st: { view: 'iso', floor: 'all' }, cam: orbit([0, 0, 0], 46, 24, 18, .55, 2.5, 5), cap: 'Laterais em tijolo à vista · sem janelas nas divisas · telhado de uma água' },
-    { d: 8, st: { view: 'planta', floor: 1, plan: true }, cam: move([0, 36, .08], [0, y1, 0], [0, 31, 5], [0, y1, 0]), cap: '4 apartamentos por andar · cozinha junto à janela · cotas em todas as paredes',
-      ev: [[1.0, () => room03('Dormitório')], [3.2, () => room03('Banheiro')], [5.4, () => room03('Sala')]] },
+    { d: 7, st: { view: 'iso', floor: 'all' }, cam: orbit([0, 0, 0], 46, 24, 18, .55, 2.5, 5), cap: 'Laterais em cinza claro · sem janelas nas divisas · telhado de uma água' },
+    { d: 8, st: { view: 'planta', floor: 1, plan: true }, cam: move([0, 36, .08], [0, y1, 0], [0, 31, 5], [0, y1, 0]), cap: '6 apartamentos por andar · cozinha junto à janela · cotas em todas as paredes',
+      ev: [[1.0, () => room03('Quarto')], [3.2, () => room03('Banheiro')], [5.4, () => room03('Sala')]] },
     { d: 6, st: { view: 'iso', floor: 1 }, cam: move(A(sc), A(st), A(sc2), A(st)), cap: 'Interior: porcelanato polido, cozinha na parede da janela, cortinas e plantas' },
-    { d: 5, st: { view: 'planta', floor: 0, plan: true }, cam: move([0, 38, .08], [0, 0, 0], [0, 34, 3], [0, 0, 0]), cap: 'Térreo: loja com carros e hall do condomínio com escada em granito preto absoluto' },
+    { d: 5, st: { view: 'planta', floor: -1, plan: true }, cam: move([0, 36, .08], [0, -5.5, 0], [0, 32, 3], [0, -5.5, 0]), cap: 'Loja Supremo Veículos na cota -5,50, sob o apartamento 1: entrada pela rua do lado de 13 m' },
     { d: 7, st: { view: 'iso', floor: 4 }, cam: move(fr(27, 5, 15.2), [0, 10.6, 0], fr(16, 2, 14.4), [0, 10.5, -5]), cap: 'Cobertura: lazer com 3 churrasqueiras, pia, 3 banheiros e telhado de zinco de uma água' },
     { d: 7, st: { view: 'entrada', floor: 'all', night: true }, cam: move(bk(22, -7, 4.6), bk(-.5, 0, 6), bk(14, -3.2, 3.6), bk(-.5, 0, 5.6)), cap: 'À noite: arandelas e iluminação acesas' },
   ];

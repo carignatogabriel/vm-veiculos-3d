@@ -387,7 +387,7 @@ ax.text(*T((0, zB - 1.7)), 'ENTRADA DO CONDOMÍNIO · NÍVEL 0,00', fontsize=5.4
 notes(s, 235, 270, [('NOTAS', True), (f'• 6 apartamentos por pavimento, {f2(UL)} m² (lado esq.) e {f2(UR)} m² (lado dir.) ÚTEIS cada, o máximo que cabe.', False),
                     ('• Larguras livres: ' + ' · '.join(f2(r['w']) for r in rowsS[-1] + rowsS[1]) + ' m (todas ≥ 4,00 m).', False),
                     ('• Corredor de 1,20 m (mínimo); escada em U no lado de 13 m (lances de 0,50 m: a verificar).', False),
-                    ('• Portas 0,72 × 2,10 m. Janelas: cozinha e quarto 1,00 × 1,20 m; banheiro maxim-ar 0,60 × 0,60 m.', False),
+                    ('• Portas 0,72 × 2,10 m. Janelas: cozinha e quarto 1,20 × 1,00 m; banheiro maxim-ar 0,60 × 0,60 m.', False),
                     ('• Sem janelas nas laterais externas. Sacadas só nas fachadas, com 0,70 m, paredes em gesso algodão egípcio e LED no teto.', False),
                     ('• Fachada de entrada: granito preto e cortina de vidro na largura do corredor.', False), ('• Forro de gesso branco rebaixado (2,70 m) com LED embutido.', False)])
 rows = [['APTO', 'LARG.', 'COMPR.', 'ÚTIL (m²)']] + [[a['apt'].upper(), f2(a['w']), f2(a['l']), f2(a['util'])] for a in apts]
@@ -444,7 +444,7 @@ for idx, k in enumerate((0, 1, 2)):
     tabela(s, 235, 270, rows, [80, 30], fs=6.2, rh=6)
     extra = [('• Sacada com 0,70 m (guarda-corpo de vidro, paredes em gesso algodão egípcio, LED no teto).', False)] if k != 1 else [('• Apartamento interno: sem sacada e sem fachada externa.', False)]
     notes(s, 235, 215, [('NOTAS', True), (f'• Apartamento {2 * k + 1:02d} (lado esquerdo); o {2 * k + 2:02d} é espelhado.', False),
-                        ('• Portas 0,72 × 2,10 m. Janelas: cozinha e quarto 1,00 × 1,20 m; banheiro maxim-ar 0,60 × 0,60 m.', False),
+                        ('• Portas 0,72 × 2,10 m. Janelas: cozinha e quarto 1,20 × 1,00 m; banheiro maxim-ar 0,60 × 0,60 m.', False),
                         ('• Forro de gesso rebaixado a 2,70 m com LED embutido.', False)] + extra)
     figs.append(fig)
 
@@ -491,7 +491,7 @@ notes(s, 32, 278 - 4.8 * (len(rows) + 2), [('ESPECIFICAÇÕES (conforme modelo 3
                                            ('• Paredes laterais externas e paredes dos corredores: textura cinza claro. Paredes das sacadas: gesso cor algodão egípcio.', False),
                                            ('• Forro: gesso (drywall) branco rebaixado, pé-direito acabado 2,70 m, iluminação LED embutida; LED também no teto das sacadas e nas fachadas.', False),
                                            ('• Pé-direito 3,00 m entre pisos (laje de 15 cm). Sacadas de 0,70 m, dentro do lote, guarda-corpo de vidro.', False),
-                                           ('• Portas 0,72 × 2,10 m; janelas de cozinha e quarto 1,00 × 1,20 m; janelas dos banheiros maxim-ar 0,60 × 0,60 m.', False),
+                                           ('• Portas 0,72 × 2,10 m; janelas de cozinha e quarto 1,20 × 1,00 m; janelas dos banheiros maxim-ar 0,60 × 0,60 m.', False),
                                            ('• Recuo frontal de 1,00 m com medidores de água e energia nas paredes laterais.', False),
                                            ('• Pisos: porcelanato polido em apartamentos, corredores e sacadas; banheiros em cerâmica. Escada do condomínio: granito preto absoluto.', False),
                                            ('• Cobertura: telhado de uma água em telha de zinco preta; 3 churrasqueiras, pia e 3 banheiros.', False),

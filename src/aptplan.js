@@ -2,12 +2,12 @@
    aptplan.js — planta interna de UM apartamento (geometria pura, sem three.js).
    Coordenadas locais: u = da parede do corredor (0) para a parede externa (w); s = da ponta (sacada / divisa) para dentro (0..l).
    Zonas em s: sala com cozinha integrada [0, sw] · quarto [sw, l] (banheiro no canto do corredor, dentro da faixa do quarto).
-   Portas 0,72 × 2,10 · janelas: cozinha e quarto 1,00 × 1,20 · banheiro maxim-ar 0,60 × 0,60.
+   Portas 0,72 × 2,10 · janelas: cozinha e quarto 1,20 (largura) × 1,00 (altura) · banheiro maxim-ar 0,60 × 0,60.
    ================================================================ */
 export const BW = 1.8, BL = 1.55;          // banheiro (interno ao quarto): largura (u) × profundidade (s)
 export const BEDLEN = 2.85;                // profundidade da faixa do quarto
 export const DOOR_W = .72, DOOR_H = 2.10;
-export const WIN = { kitchen: { w: 1.0, h: 1.2, sill: 1.1 }, bedroom: { w: 1.0, h: 1.2, sill: .9 }, bath: { w: .6, h: .6, sill: 1.5 } };
+export const WIN = { kitchen: { w: 1.2, h: 1.0, sill: 1.1 }, bedroom: { w: 1.2, h: 1.0, sill: 1.0 }, bath: { w: .6, h: .6, sill: 1.5 } };
 
 /** rect (u0,u1,s0,s1) de um móvel: centro (u,s), largura lw (eixo local x), profundidade ld (eixo local z), olhando para face=[fu,fs] */
 export function rect(u, s, lw, ld, face) {
@@ -25,7 +25,7 @@ export function aptPlan(w, l) {
   A.kitchen = { s0: rs0, s1: rs1, len: run, c: rc };
   A.kwin = [rc - WIN.kitchen.w / 2, rc + WIN.kitchen.w / 2];
   A.bwin = [sw + 1.1 - WIN.bath.w / 2, sw + 1.1 + WIN.bath.w / 2];
-  A.bedwin = [sw + 1.68, sw + 1.68 + WIN.bedroom.w];
+  A.bedwin = [sw + 1.63, sw + 1.63 + WIN.bedroom.w];
   // ---- paredes internas
   A.partDoor = [BW + .2, BW + .2 + DOOR_W];                       // porta do quarto (na divisória s = sw), abre para o quarto
   A.bathDoor = [.5, .5 + DOOR_W];                                 // porta do banheiro (parede s = sw + BL), abre para o quarto
