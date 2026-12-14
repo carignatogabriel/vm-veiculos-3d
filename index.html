@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#101216" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101216'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='900' font-style='italic' text-anchor='middle' fill='%23e8b341' font-family='Arial'%3EVM%3C/text%3E%3C/svg%3E" />
+<title>Supremo Veículos 3D</title>
+  <script type="module" crossorigin src="./assets/index-C6nOFv0Z.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DCfeBM_y.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<header class="top">
+  <div class="brand"><b>SV</b> SUPREMO VEÍCULOS <span>Modelo 3D · matrícula 67.124 · 275 m² · loja + 3 pav. + cobertura</span></div>
+</header>
+
+<button id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="panel"><i></i><i></i><i></i></button>
+
+<nav class="panel open" id="panel">
+  <button id="present" class="cta">▶ Apresentação · 1 min</button>
+  <button id="coverbtn" class="cta cover-cta">▣ Capa de revista 3D</button>
+  <div class="group">
+    <h4>Vista</h4>
+    <div class="row">
+      <button data-view="fachada" >Loja · 13 m</button>
+      <button data-view="entrada" class="on">Entrada · 11 m</button>
+      <button data-view="iso">3D</button>
+      <button data-view="planta">Planta</button>
+      <button data-view="terreno">Terreno</button>
+      <button data-view="walk">Caminhar</button>
+    </div>
+  </div>
+  <div class="group">
+    <h4>Pavimento</h4>
+    <div class="row" id="floors"></div>
+  </div>
+  <div class="group">
+    <h4>Estilo</h4>
+    <div class="row">
+      <button data-style="tech" class="on">Técnico CAD</button>
+      <button data-style="real">Realista</button>
+    </div>
+  </div>
+  <div class="group">
+    <h4>Luz</h4>
+    <div class="row">
+      <button data-light="day" class="on">Dia</button>
+      <button data-light="night">Noite</button>
+    </div>
+  </div>
+  <div class="group">
+    <h4>Corte (estilo Revit)</h4>
+    <label class="chk"><input type="checkbox" id="cut" checked /> Ocultar o que está acima</label>
+    <label class="chk"><input type="checkbox" id="dims" checked /> Mostrar cotas nos ambientes</label>
+    <label class="chk"><input type="checkbox" id="walldims" checked /> Cotar todas as paredes</label>
+  </div>
+  <p class="credits">Carro: Ferrari 458 Italia · vicent091036 · CC-BY 4.0 (via three.js). Texturas e céu: Poly Haven · CC0.</p>
+</nav>
+
+<aside class="tblock" aria-label="Legenda do desenho">
+  <table>
+    <tr><th colspan="3">SUPREMO VEÍCULOS · RESIDENCIAL SUPREMO</th></tr>
+    <tr><td colspan="2"><i>CONTEÚDO</i><b id="tb-view">—</b></td><td><i>PAVIMENTO</i><b id="tb-floor">—</b></td></tr>
+    <tr><td><i>TERRENO</i><b>Matrícula 67.124 · 275,00 m²</b></td><td><i>UNIDADES</i><b>m (metros)</b></td><td><i>DATA</i><b>14/12/2026</b></td></tr>
+    <tr><td colspan="3" class="nbr">Representação conforme NBR 6492 (projetos de arquitetura) e NBR 10068 (folha de desenho) · escala gráfica indicativa</td></tr>
+  </table>
+</aside>
+
+<div id="cover" aria-hidden="true">
+  <div class="cv-top"><span>EDIÇÃO ESPECIAL</span><span>Nº 01 · DEZEMBRO 2026</span></div>
+  <div class="cv-left">
+    <h2>275&nbsp;m²<br>e um prédio<br><em>inteiro</em></h2>
+    <p>Como o terreno virou loja, 18 apartamentos e lazer na cobertura</p>
+  </div>
+  <ul class="cv-lines">
+    <li><b>FACHADAS</b> granito preto absoluto e branco</li>
+    <li><b>LATERAIS</b> tijolo à vista</li>
+    <li><b>PISOS</b> porcelanato polido</li>
+    <li><b>COBERTURA</b> 3 churrasqueiras sob telhado de uma água</li>
+  </ul>
+  <div class="cv-bar"><i></i><span>carignatogabriel.github.io/vm-veiculos-3d</span></div>
+  <button id="coverclose">✕ Fechar capa</button>
+</div>
+<div id="fade"></div>
+<div id="presbar"><i></i></div>
+<button id="presstop">✕ Parar apresentação</button>
+<div id="caption" class="caption"></div>
+<div id="tip" class="tip"></div>
+<div id="labels"></div>
+<div class="help" id="help">Arraste: girar · Scroll: zoom · Botão direito: mover · Passe o mouse num ambiente: medidas</div>
+<div id="joy"><div id="knob"></div></div>
+
+</body>
+</html>
