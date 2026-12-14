@@ -370,7 +370,7 @@ figs.append(fig)
 fig, s, ax = floor_sheet(2, 'L', 'PLANTA BAIXA · LOJA (COTA -5,50)')
 ax.text(*T((0, zF + .85)), 'RUA DA LOJA · ENTRADA (COTA -5,50)', fontsize=5.4, ha='center', weight='bold')
 notes(s, 235, 270, [('NOTAS', True), ('• Loja Supremo Veículos no nível da rua do lado de 13 m (cota -5,50), sob o térreo do condomínio.', False),
-                    ('• Pé-direito de 5,35 m; forro de gesso branco com iluminação LED.', False), ('• Fachada em tijolo à vista com vitrines e porta; placa SUPREMO VEÍCULOS.', False),
+                    ('• Pé-direito de 5,35 m; forro de gesso branco com iluminação LED.', False), ('• Fachada em granito preto (igual à entrada) com vitrines e porta; placa SUPREMO VEÍCULOS.', False),
                     ('• Desnível de 5,50 m em relação à entrada do condomínio (nível 0,00).', False)])
 figs.append(fig)
 
@@ -410,7 +410,7 @@ for r in R:
     if r['floor'] == 4 and r['kind'] == 'lazer':
         poly(ax, r['poly'], fc='#e9f0e0', ec='none', lw=0, z=1.1); ax.text(*T((-1.5, 4)), 'ÁREA DE LAZER', fontsize=6.5, ha='center', zorder=6, weight='bold')
 notes(s, 235, 270, [('NOTAS', True), ('• Telhado de uma água em telha de zinco preta sobre toda a cobertura (projeção não representada).', False),
-                    ('• 3 churrasqueiras, pia e 3 banheiros (portas 0,72 × 2,10 m).', False), ('• Platibanda: granito preto na fachada de entrada, tijolo no lado da loja.', False)])
+                    ('• 3 churrasqueiras, pia e 3 banheiros (portas 0,72 × 2,10 m).', False), ('• Platibanda: granito preto na fachada de entrada, granito preto também no lado da loja.', False)])
 figs.append(fig)
 
 # 6-8) apartamentos tipo
@@ -495,7 +495,7 @@ for (t, wd, ht, sl), v in sorted(agg.items(), key=lambda kv: (kv[0][0], -kv[0][1
     rows.append([NM[t], f2(wd), f2(ht), f2(sl), v[5], v[0], v[1], v[2], v[3], v[4], sum(v)])
 tabela(s, 32, 278, rows, [56, 20, 20, 20, 14, 16, 12, 12, 12, 14, 16], fs=5.6, rh=4.8)
 notes(s, 32, 278 - 4.8 * (len(rows) + 2), [('ESPECIFICAÇÕES (conforme modelo 3D)', True), ('• Fachada de entrada (11 m): granito preto absoluto, com cortina de vidro na largura do corredor/escada; só as lajes aparecem em granito preto.', False),
-                                           ('• Fachada do lado de 13 m: tijolo à vista (loja na cota -5,50 com vitrines). Placa SUPREMO VEÍCULOS na loja e placa delicada RESIDENCIAL SUPREMO na entrada.', False),
+                                           ('• Fachada do lado de 13 m: granito preto (igual à entrada) (loja na cota -5,50 com vitrines). Placa SUPREMO VEÍCULOS na loja e placa delicada RESIDENCIAL SUPREMO na entrada.', False),
                                            ('• Paredes laterais externas e paredes dos corredores: textura cinza claro. Paredes das sacadas: gesso cor algodão egípcio.', False),
                                            ('• Forro: gesso (drywall) branco rebaixado, pé-direito acabado 2,70 m, iluminação LED embutida; LED também no teto das sacadas e nas fachadas.', False),
                                            ('• Pé-direito 3,00 m entre pisos (laje de 15 cm). Sacadas de 0,70 m, dentro do lote, guarda-corpo de vidro.', False),

@@ -202,7 +202,7 @@ export function buildBuilding() {
         wall(g, pa, pb, { t: T_END + .04, y0: y0 - .4, h: .4, mat: M.graniteBlack, dim: false });                            // faixa da laje
         { const m = box(g, mid, y0 - .41, edgeZ(Mid, 2, mid) - .12, len - .1, .03, .05, M.led, false); m.userData.noAO = true; }
       } else {
-        wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.brickExp, open: [{ s0: len / 2 - .6, s1: len / 2 + .6, y0: .9, y1: 2.1, type: 'window' }] });
+        wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.graniteBlack, open: [{ s0: len / 2 - .6, s1: len / 2 + .6, y0: .9, y1: 2.1, type: 'window' }] });
       }
       sconceAt(g, [mid - .78, edgeZ(lot, ei, mid - .78)], nOut, y0 + 1.55); sconceAt(g, [mid + .78, edgeZ(lot, ei, mid + .78)], nOut, y0 + 1.55);
     }
@@ -346,7 +346,7 @@ export function buildBuilding() {
     // fachada do lado de 13 m no térreo (acima da loja): tijolo à vista, janela da escada
     {
       const pa = Mid[0], pb = Mid[1], len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]), sc = Math.hypot(xc - pa[0], edgeZ(Mid, 0, xc) - pa[1]);
-      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.brickExp, open: [{ s0: sc - .6, s1: sc + .6, y0: .9, y1: 2.1, type: 'window' }] });
+      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.graniteBlack, open: [{ s0: sc - .6, s1: sc + .6, y0: .9, y1: 2.1, type: 'window' }] });
       const dx = pb[0] - pa[0], dz = pb[1] - pa[1], dl = Math.hypot(dx, dz), nOut = [-dz / dl, dx / dl];
       for (const sxo of [-.78, .78]) sconceAt(g, [xc + sxo, edgeZ(lot, 0, xc + sxo)], nOut, 1.55);
     }
@@ -383,7 +383,7 @@ export function buildBuilding() {
     for (const [b, e] of [[[lot[3], lot[0], Sw[0], Sw[3]], 0], [[lot[1], lot[2], Sw[2], Sw[1]], 1]]) prism(g, clipPoly(b, 0, -1, -(zP - .1)), y0, HW_L, M.grayLight);
     wall(g, [edgeX(Mid, 3, zP), zP], [edgeX(Mid, 1, zP), zP], { t: .3, y0, h: HW_L, mat: M.grayLight });
     const pa = Mid[0], pb = Mid[1], len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
-    wall(g, pa, pb, { t: T_END, y0, h: HW_L, mat: M.brickExp, open: [
+    wall(g, pa, pb, { t: T_END, y0, h: HW_L, mat: M.graniteBlack, open: [
       { s0: .6, s1: len / 2 - 1.0, y0: 0, y1: 3.4, type: 'glass' },
       { s0: len / 2 - .9, s1: len / 2 + .5, y0: 0, y1: 2.5, type: 'door', toward: [0, -1], leaf: 'main' },
       { s0: len / 2 + .6, s1: len - .6, y0: 0, y1: 3.4, type: 'glass' },
@@ -415,7 +415,7 @@ export function buildBuilding() {
     const g = roofG, yD = L[4], pr = .18, Sin = shrink(lot, [pr, pr, pr, pr]);
     setWallSink(dimWalls[4]);
     // platibanda: granito preto na fachada de entrada, tijolo no lado da loja, cinza claro nas laterais
-    for (let i = 0; i < 4; i++) prism(g, [lot[i], lot[(i + 1) % 4], Sin[(i + 1) % 4], Sin[i]], yD, .95, i === 2 ? M.graniteBlack : i === 0 ? M.brickExp : M.grayLight);
+    for (let i = 0; i < 4; i++) prism(g, [lot[i], lot[(i + 1) % 4], Sin[(i + 1) % 4], Sin[i]], yD, .95, (i === 2 || i === 0) ? M.graniteBlack : M.grayLight);
     floorPoly(g, Sin, yD + .02, M.tileStore);
     for (const [xa, za, xb, zb] of [[xc + .05, zsI + .3, xc + c / 2, zsI + .3], [xc + .05, zsF, xc + c / 2, zsF], [xc + .05, zsI + .3, xc + .05, zsF], [xc + c / 2, zsI + .3, xc + c / 2, zsF]]) beam(g, [xa, yD + 1.0, za], [xb, yD + 1.0, zb], .05, .05, M.frame, false);
     // telhado de UMA ÁGUA em zinco preto: cai para a rua da loja
