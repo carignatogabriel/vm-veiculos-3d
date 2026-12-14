@@ -6,9 +6,9 @@ Modelo 3D interativo, no navegador, do edifício **VM Veículos**: loja no térr
 
 ## O projeto
 
-- **Terreno da matrícula nº 67.124** (17º Oficial de Registro de Imóveis de São Paulo, Rua Padre Sabóia de Medeiros): frente de **15,00 m** (rua da loja), lados de **25,07 m** (direito, pela matrícula) e **21,85 m** (esquerdo), fundos de **11,00 m** (entrada do condomínio) — **275,00 m²**. Com esses quatro lados e a área o quadrilátero é único (não é um trapézio regular), e o prédio acompanha a divisa.
-- Térreo: loja de veículos (frente de 15 m) e hall do condomínio com escada em granito preto absoluto (fundos de 11 m).
-- 3 andares com **4 apartamentos por andar** (12 no total), de ~30 a 40 m² úteis. As **sacadas ficam dentro do lote** (nunca sobre a calçada); com isso e com o terreno de 275 m², 6 apartamentos de 35 m² por andar não cabem.
+- **Terreno** (medidas informadas pelo proprietário): **frente de 11,00 m** (entrada do condomínio, fachada em granito preto), **fundos de 13,00 m** (loja, parede em tijolo à vista) e laterais de **25,00 m** (≈ 300 m²).
+- Térreo: loja de veículos (fundos de 13 m) e hall do condomínio com escada em granito preto absoluto (frente de 11 m).
+- 3 andares com **6 apartamentos por andar** (18 no total), cada um com **35,00 m² úteis** (largura ≥ 4 m). **Sacadas com no máximo 0,70 m**, dentro do lote. Corredor de 1,50 m, paredes do corredor e laterais externas em textura cinza claro; forro de gesso (drywall) branco rebaixado com iluminação de LED nos corredores e apartamentos.
 - Cozinha junto à janela (parede do corredor), porcelanato polido nos apartamentos, corredores e sacadas.
 - Acabamentos: fachadas em **granito preto absoluto e branco**, laterais e corredores em **tijolo à vista**.
 - Cobertura: área de lazer com 3 churrasqueiras, pia e 3 banheiros, sob **telhado de zinco preto de uma água** (caimento para a rua da loja).

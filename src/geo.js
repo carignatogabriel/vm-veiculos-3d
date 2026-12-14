@@ -47,6 +47,14 @@ export function floorPoly(g, pts, y, mat) {
   for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i));
   const m = new THREE.Mesh(geo, mat); m.position.y = y; m.receiveShadow = true; g.add(m); return m;
 }
+/** forro poligonal (pts [x,z]) voltado para BAIXO: invisível visto de cima (vistas em corte) */
+export function ceilingPoly(g, pts, y, mat) {
+  const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)));
+  const geo = new THREE.ShapeGeometry(sh); geo.rotateX(Math.PI / 2);
+  const uv = geo.attributes.uv, pos = geo.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i));
+  const m = new THREE.Mesh(geo, mat); m.position.y = y; m.receiveShadow = true; m.userData.noAO = true; g.add(m); return m;
+}
 /** sólido vertical extrudado a partir de um polígono em planta */
 export function prism(g, pts, y0, h, mat, cast = true) {
   const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));

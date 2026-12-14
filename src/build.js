@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { M, signMaterial, CAP_MATS } from './mats.js';
-import { box, cyl, sph, beam, floorPlane, floorPoly, prism, slabPoly, wall, mergeStatic, setWallSink } from './geo.js';
+import { ceilingPoly, box, cyl, sph, beam, floorPlane, floorPoly, prism, slabPoly, wall, mergeStatic, setWallSink } from './geo.js';
 import * as F from './furniture.js';
 import { computeLayout, LOCAL_LOT, WORLD_LOT, LOT_AREA, THETA, shrink, edgeZ, edgeX, C_W, T_COR, T_ROW, T_EXT, T_END, T_GUARD, BD, STAIR_LEN, DEED } from './layout.js';
 
@@ -13,7 +13,7 @@ export { setNightMaterials } from './mats.js';
    Sacadas ficam DENTRO do lote (nunca sobre a calçada).
    ================================================================ */
 export const L = [0, 3, 6, 9, 12];          // cotas de piso (pé-direito 3,00 m com laje de 15 cm)
-export const SLAB = .15, HW = 2.85;         // laje / altura livre de parede
+export const SLAB = .15, HW = 2.85, CEIL = 2.70;         // laje / altura livre de parede
 export const LOT = { pts: WORLD_LOT, area: LOT_AREA };
 export { THETA, DEED };
 export const lotCenter = { front: [(WORLD_LOT[0][0] + WORLD_LOT[1][0]) / 2, (WORLD_LOT[0][1] + WORLD_LOT[1][1]) / 2], back: [(WORLD_LOT[2][0] + WORLD_LOT[3][0]) / 2, (WORLD_LOT[2][1] + WORLD_LOT[3][1]) / 2] };
@@ -107,6 +107,12 @@ export function buildBuilding() {
   for (let i = 1; i <= 3; i++) slabPoly(floors[i], lot, L[i], SLAB, M.slab, holes);
   slabPoly(roofG, lot, L[4], SLAB, M.slab, holes);
 
+  /** forro de gesso branco rebaixado (CEIL) + LED: spots embutidos em grade e fita de LED ao longo das bordas */
+  function drywall(g, y0, poly, spots, strips = []) {
+    ceilingPoly(g, poly, y0 + CEIL, M.ceilWhite);
+    for (const [x, z] of spots) { const d = cyl(g, x, y0 + CEIL - .012, z, .075, .024, M.led, 14); d.castShadow = false; }
+    for (const [ax, az, bx, bz] of strips) { const len = Math.hypot(bx - ax, bz - az); const m = box(g, (ax + bx) / 2, y0 + CEIL - .012, (az + bz) / 2, len, .024, .07, M.led, false); m.rotation.y = Math.atan2(-(bz - az), bx - ax); }
+  }
   const addRoom = (o) => rooms.push(o);
   const polyRoom = (name, floor, P, y, aptName, kind, extra = {}) => addRoom({ name, floor, ...pBox(P), y, aptName, kind, area: pArea(P), poly: P, ...extra });
   const rectRoom = (name, floor, xa, xb, za, zb, y, aptName, kind, extra = {}) => addRoom({
@@ -116,10 +122,10 @@ export function buildBuilding() {
 
   /* ---- escada em U em granito preto absoluto ---- */
   function stairs(g, y0) {
-    const n = 8, rise = 1.5 / n, tread = .28, wFl = .85, xL = xc - .475, xR = xc + .475, front = zs1 - .12;
+    const n = 8, rise = 1.5 / n, tread = .28, wFl = .62, xL = xc - .36, xR = xc + .36, front = zs1 - .12;
     for (let k = 0; k < n; k++) box(g, xL, y0 + (k + 1) * rise / 2, front - k * tread - tread / 2, wFl, (k + 1) * rise, tread, M.graniteBlack);
     const landZ1 = front - n * tread;
-    box(g, xc, y0 + 1.5 - .1, (zs0 + landZ1) / 2, c - .2, .2, landZ1 - zs0, M.graniteBlack);
+    box(g, xc, y0 + 1.5 - .1, (zs0 + landZ1) / 2, c - .12, .2, landZ1 - zs0, M.graniteBlack);
     for (let k = 0; k < n; k++) box(g, xR, y0 + 1.5 + (k + 1) * rise - .1, landZ1 + k * tread + tread / 2, wFl, .2, tread, M.graniteBlack);
     box(g, xc, y0 + 1.0, (zs0 + zs1) / 2 - .2, .05, 2.0, STAIR_LEN - .7, M.frame, false);
   }
@@ -151,13 +157,14 @@ export function buildBuilding() {
     polyRoom('Corredor', f, clipPoly(corr, 0, -1, -zs1), y0 + .06, tag, 'circulacao');
     polyRoom('Escada em U', f, clipPoly(corr, 0, 1, zs1), y0 + .07, tag, 'circulacao');
     stairs(g, y0);
-    for (const z of [zs1 + 2, (zs1 + edgeZ(Sw, 0, xc)) / 2, edgeZ(Sw, 0, xc) - 2]) box(g, xc, y0 + HW - .03, z, .5, .04, .5, M.lamp, false);
+    { const za = edgeZ(Sw, 2, xc), zb = edgeZ(Sw, 0, xc), n = Math.round((zb - za) / 1.7), sp = []; for (let i = 0; i < n; i++) sp.push([xc, za + (i + .5) * (zb - za) / n]);
+      drywall(g, y0, corr, sp, [[xc - c / 2 + .14, za + .1, xc - c / 2 + .14, zb - .1], [xc + c / 2 - .14, za + .1, xc + c / 2 - .14, zb - .1]]); }
 
     // cabeceiras do corredor (fachadas): granito branco com faixa preta e janela
     for (const ei of [2, 0]) {
       const xa = xc - c / 2 - T_COR, xb = xc + c / 2 + T_COR, pa = [xa, edgeZ(Mid, ei, xa)], pb = [xb, edgeZ(Mid, ei, xb)];
       const mid = (xa + xb) / 2, len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
-      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.graniteWhite, open: [{ s0: len / 2 - .6, s1: len / 2 + .6, y0: .9, y1: 2.1, type: 'window' }] });
+      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: ei === 2 ? M.graniteBlack : M.brickExp, open: [{ s0: len / 2 - .6, s1: len / 2 + .6, y0: .9, y1: 2.1, type: 'window' }] });
       const dxx = pb[0] - pa[0], dzz = pb[1] - pa[1], nOut = ei === 0 ? [-dzz / len, dxx / len] : [dzz / len, -dxx / len];
       sconceAt(g, [mid - .78, edgeZ(lot, ei, mid - .78)], nOut, y0 + 1.55); sconceAt(g, [mid + .78, edgeZ(lot, ei, mid + .78)], nOut, y0 + 1.55);
     }
@@ -167,9 +174,9 @@ export function buildBuilding() {
       const rws = sides[String(sd)], r0 = rws[0], r1 = rws[1], zmid = (r0.z1 + r1.z0) / 2, bx = sd < 0 ? bxL : bxR;
       const A = [r1.xo, edgeZ(lot, 0, r1.xo)], Bp = [r1.xo, zmid], C = [r0.xo, zmid], D = [r0.xo, edgeZ(lot, 2, r0.xo)];
       const poly = sd < 0 ? [lot[3], lot[0], A, Bp, C, D] : [lot[1], lot[2], D, C, Bp, A];
-      prism(g, poly, y0, HW - .002 * (sd + 2), M.brickExp);
+      prism(g, poly, y0, HW - .002 * (sd + 2), M.grayLight);
       const xo = Math.abs(r0.xo - XI[sd]) > Math.abs(r1.xo - XI[sd]) ? r0.xo : r1.xo;
-      prism(g, [[XI[sd], r0.z1], [xo, r0.z1], [xo, r1.z0], [XI[sd], r1.z0]], y0, HW - .001, M.brickExp);
+      prism(g, [[XI[sd], r0.z1], [xo, r0.z1], [xo, r1.z0], [XI[sd], r1.z0]], y0, HW - .001, M.grayLight);
       regDim(f, [r0.xo, r0.z0], [r0.xo, r0.z1], 0); regDim(f, [r1.xo, r1.z0], [r1.xo, r1.z1], 0);
     }
 
@@ -182,7 +189,7 @@ export function buildBuilding() {
         seg(g2.bwin[0], g2.bwin[1], { y0: .9, y1: 2.1, type: 'window', curtain: [sd, 0] });
         seg(g2.hwin[0], g2.hwin[1], { y0: 1.7, y1: 2.2, type: 'window' });
       });
-      wall(g, pa, pb, { t: T_COR, y0, h: HW, mat: M.brickExp, open: op });
+      wall(g, pa, pb, { t: T_COR, y0, h: HW, mat: M.grayLight, open: op });
     }
 
     // apartamentos e sacadas
@@ -253,7 +260,10 @@ export function buildBuilding() {
     put(F.bed(), w / 2 + .1, l - 1.12, [0, -1]);
     put(F.nightstand(), w / 2 + .1 + 1.0, l - .35, [0, -1]);
     put(F.wardrobe(1.1), w - .3, sw + 1.0, [-1, 0]);
-    for (const [u, s] of [[w / 2, 1.5], [w / 2, sw - .9], [w / 2, (sw + l) / 2]]) { const [x, z] = P(u, s); box(g, x, y0 + HW - .03, z, .45, .04, .45, M.lamp, false); }
+    { const sp = [], gw = Math.max(2, Math.round(w / 1.6));
+      for (let i = 0; i < gw; i++) for (const s2 of [.9, (sw - BL) / 2 + .3 > 1.2 ? 2.4 : 2.0, sw - .75, sw + .85, l - .85]) if (s2 < sw - BL - .2 || s2 > sw - .1 || (i * 1.6 + .8) > BW + .3) sp.push(P(.55 + (i + .5) * (w - 1.1) / gw, s2));
+      const r = rectW(0, 0, w, l), q = .16, e = [[r[0] + q, r[2] + q, r[1] - q, r[2] + q], [r[0] + q, r[3] - q, r[1] - q, r[3] - q], [r[0] + q, r[2] + q, r[0] + q, r[3] - q], [r[1] - q, r[2] + q, r[1] - q, r[3] - q]];
+      drywall(g, y0, [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]], sp, e); }
   }
 
   /* ================= TÉRREO ================= */
@@ -262,8 +272,8 @@ export function buildBuilding() {
     setWallSink(dimWalls[0]);
     stairs(g, y0);
     // paredes externas laterais em tijolo à vista (acompanham a divisa)
-    prism(g, [lot[3], lot[0], Sw[0], Sw[3]], y0, HW - .002, M.brickExp);
-    prism(g, [lot[1], lot[2], Sw[2], Sw[1]], y0, HW - .002, M.brickExp);
+    prism(g, [lot[3], lot[0], Sw[0], Sw[3]], y0, HW - .002, M.grayLight);
+    prism(g, [lot[1], lot[2], Sw[2], Sw[1]], y0, HW - .002, M.grayLight);
     // salas laterais do condomínio (esquerda: bicicletário/depósito · direita: medidores, lixo e zeladoria) + hall
     const back = clipPoly(Sw, 0, 1, zP - T_ROW / 2);
     const hall = clipPoly(clipPoly(back, -1, 0, -(xc - c / 2)), 1, 0, xc + c / 2);
@@ -274,7 +284,7 @@ export function buildBuilding() {
     polyRoom('Medidores, Lixo e Zeladoria', 0, rightR, .06, 'Térreo · condomínio', 'servico');
     for (const sd of [-1, 1]) {
       const pa = [XW[sd], edgeZ(Mid, 2, XW[sd])], pb = [XW[sd], zP - T_ROW / 2];
-      wall(g, pa, pb, { t: T_COR, y0, h: HW, mat: M.brickExp, open: [{ s0: zs1 + .4 - pa[1], s1: zs1 + 1.25 - pa[1], y0: 0, y1: 2.1, type: 'door', toward: [sd, 0], leaf: 'main' }] });
+      wall(g, pa, pb, { t: T_COR, y0, h: HW, mat: M.grayLight, open: [{ s0: zs1 + .4 - pa[1], s1: zs1 + 1.25 - pa[1], y0: 0, y1: 2.1, type: 'door', toward: [sd, 0], leaf: 'main' }] });
     }
     const mb = F.mailboxes(); mb.position.set(xc, 0, zs1 + .4); mb.rotation.y = Math.PI / 2; mb.position.x = xc + c / 2 - .12; g.add(mb);
     for (const z of [zs0 + 1, zs1 + 1.5]) box(g, xc, y0 + HW - .03, z, .5, .04, .5, M.lamp, false);
@@ -293,7 +303,7 @@ export function buildBuilding() {
     // loja (15 m): vitrines e porta em granito preto
     {
       const pa = Mid[0], pb = Mid[1], len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
-      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.graniteBlack, open: [
+      wall(g, pa, pb, { t: T_END, y0, h: HW, mat: M.brickExp, open: [
         { s0: .6, s1: len / 2 - 1.0, y0: 0, y1: 2.1, type: 'glass' },
         { s0: len / 2 - .9, s1: len / 2 + .4, y0: 0, y1: 2.1, type: 'door', toward: [0, -1], leaf: 'main' },
         { s0: len / 2 + .5, s1: len - .6, y0: 0, y1: 2.1, type: 'glass' },
@@ -327,7 +337,7 @@ export function buildBuilding() {
     const g = roofG, yD = L[4], pr = .18, Sin = shrink(lot, [pr, pr, pr, pr]);
     setWallSink(dimWalls[4]);
     // platibanda: tijolo nas laterais, granito branco na frente e nos fundos
-    for (let i = 0; i < 4; i++) prism(g, [lot[i], lot[(i + 1) % 4], Sin[(i + 1) % 4], Sin[i]], yD, .95, i % 2 === 0 ? M.graniteWhite : M.brickExp);
+    for (let i = 0; i < 4; i++) prism(g, [lot[i], lot[(i + 1) % 4], Sin[(i + 1) % 4], Sin[i]], yD, .95, i === 2 ? M.graniteBlack : i === 0 ? M.brickExp : M.grayLight);
     floorPoly(g, Sin, yD + .02, M.tileStore);
     for (const [xa, za, xb, zb] of [[xc + .05, zs0, xc + c / 2, zs0], [xc + .05, zs1 - .3, xc + c / 2, zs1 - .3], [xc + .05, zs0, xc + .05, zs1 - .3], [xc + c / 2, zs0, xc + c / 2, zs1 - .3]]) beam(g, [xa, yD + 1.0, za], [xb, yD + 1.0, zb], .05, .05, M.frame, false);
     // telhado de UMA ÁGUA em zinco preto: construído no referencial da RUA (o grupo gira contra o prédio), cai para a rua da loja;

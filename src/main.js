@@ -228,7 +228,7 @@ document.querySelectorAll('[data-light]').forEach(b => b.onclick = () => setNigh
 
 const HELP_ORBIT = COARSE ? '1 dedo: girar · 2 dedos: zoom e mover · toque num ambiente: medidas' : 'Arraste: girar · Scroll: zoom · Botão direito: mover · Passe o mouse num ambiente: medidas';
 const HELP_WALK = COARSE ? 'Joystick: andar · arraste a tela: olhar · toque num ambiente: medidas' : 'Arraste: olhar · W A S D / setas: andar · Shift: correr';
-const HELP_LOT = 'Terreno da matrícula 67.124 · frente 15,00 m (rua da loja) · fundos 11,00 m (entrada do condomínio) · laterais 25,07 m e 21,85 m · 275,00 m²';
+const HELP_LOT = 'Terreno · frente 11,00 m (entrada do condomínio) · fundos 13,00 m (loja) · laterais 25,00 m · ≈ 300 m²';
 const helpEl = document.getElementById('help');
 const flr = () => (floorSel === 'all' ? 0 : floorSel);
 
@@ -431,16 +431,16 @@ function startLot(delayMs) {
   stopLot();
   lot.group = new THREE.Group(); scene.add(lot.group);
   const P = LOT.pts, T = 1100, s0 = delayMs;
-  lotLine(P[0], P[1], s0, T * 1.3);                   // 15,00 m — frente (rua da loja)
-  lotLine(P[1], P[2], s0 + T * 1.3, T * 1.6);         // 21,85 m — lado esquerdo (matrícula)
-  lotLine(P[2], P[3], s0 + T * 2.9, T * 1.1);         // 11,00 m — fundos (entrada do condomínio)
-  lotLine(P[3], P[0], s0 + T * 4.0, T * 1.7);         // 25,07 m — lado direito (matrícula)
+  lotLine(P[0], P[1], s0, T * 1.3);                   // 13,00 m — fundos (loja)
+  lotLine(P[1], P[2], s0 + T * 1.3, T * 1.6);         // 25,00 m — lateral
+  lotLine(P[2], P[3], s0 + T * 2.9, T * 1.1);         // 11,00 m — frente (entrada do condomínio)
+  lotLine(P[3], P[0], s0 + T * 4.0, T * 1.7);         // 25,00 m — lateral
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], off = (m, n, d) => [m[0] + n[0] * d, .3, m[1] + n[1] * d];
   const nR = unit(P[1], P[2]), nRt = [nR[1], -nR[0]], nL = unit(P[3], P[0]), nLt = [-nL[1], nL[0]];
-  lotLabel('<b>15,00 m</b><span>frente · rua da loja</span>', off(mid(P[0], P[1]), NF, 1.8), s0 + T * .9, 'big');
-  lotLabel('<b>21,85 m</b><span>lado esquerdo (matrícula)</span>', off(mid(P[1], P[2]), nRt[0] > 0 ? nRt : [-nRt[0], -nRt[1]], 2.2), s0 + T * 2.2);
-  lotLabel('<b>11,00 m</b><span>fundos · entrada do condomínio</span>', off(mid(P[2], P[3]), NB, 1.8), s0 + T * 3.4, 'big');
-  lotLabel('<b>25,07 m</b><span>lado direito (matrícula)</span>', off(mid(P[3], P[0]), nLt[0] < 0 ? nLt : [-nLt[0], -nLt[1]], 2.2), s0 + T * 5.0);
+  lotLabel('<b>13,00 m</b><span>fundos · loja</span>', off(mid(P[0], P[1]), NF, 1.8), s0 + T * .9, 'big');
+  lotLabel('<b>25,00 m</b><span>lateral</span>', off(mid(P[1], P[2]), nRt[0] > 0 ? nRt : [-nRt[0], -nRt[1]], 2.2), s0 + T * 2.2);
+  lotLabel('<b>11,00 m</b><span>frente · entrada do condomínio</span>', off(mid(P[2], P[3]), NB, 1.8), s0 + T * 3.4, 'big');
+  lotLabel('<b>25,00 m</b><span>lateral</span>', off(mid(P[3], P[0]), nLt[0] < 0 ? nLt : [-nLt[0], -nLt[1]], 2.2), s0 + T * 5.0);
   lotLabel(`<b>Área do terreno</b><span>${LOT.area.toFixed(2).replace('.', ',')} m²</span>`, [0, .3, 0], s0 + T * 6.4, 'area');
   lotLabel('RUA PADRE SABÓIA DE MEDEIROS', [FRONT[0] + NF[0] * 8, .1, FRONT[1] + NF[1] * 8], s0 + T * .9, 'street');
   lotLabel('RUA DO CONDOMÍNIO', [BACK[0] + NB[0] * 8, .1, BACK[1] + NB[1] * 8], s0 + T * 3.4, 'street');
@@ -490,8 +490,8 @@ function buildPresentation() {
   const fr = (n, lat, y) => A(atFront(n, lat, y)), bk = (n, lat, y) => A(atBack(n, lat, y));
   return [
     { d: 6, st: { view: 'fachada', floor: 'all' }, cam: move(fr(29, 11, 5.5), fr(-.5, 0, 6), fr(20, 4, 6.5), fr(-.5, 0, 6)), cap: 'VM Veículos · loja no térreo e 3 pavimentos · fachadas em granito preto e branco' },
-    { d: 8, st: { view: 'terreno', floor: 'all', lot: true }, cam: move([0, 68, .1], [0, 0, 0], [0, 54, .1], [0, 0, 0]), cap: 'Terreno da matrícula: 15,00 m × 11,00 m · lados 25,07 m e 21,85 m · 275 m²' },
-    { d: 6, st: { view: 'entrada', floor: 'all' }, cam: orbit([BACK[0], 0, BACK[1]], 24, 5, 6, aN + .42, aN - .18, 6), cap: 'Entrada do condomínio pelos fundos de 11 m · sacadas dentro do lote' },
+    { d: 8, st: { view: 'terreno', floor: 'all', lot: true }, cam: move([0, 68, .1], [0, 0, 0], [0, 54, .1], [0, 0, 0]), cap: 'Terreno: frente 11,00 m (entrada) × fundos 13,00 m (loja) · laterais 25,00 m' },
+    { d: 6, st: { view: 'entrada', floor: 'all' }, cam: orbit([BACK[0], 0, BACK[1]], 24, 5, 6, aN + .42, aN - .18, 6), cap: 'Entrada do condomínio pela frente de 11 m · sacadas dentro do lote' },
     { d: 7, st: { view: 'iso', floor: 'all' }, cam: orbit([0, 0, 0], 46, 24, 18, .55, 2.5, 5), cap: 'Laterais em tijolo à vista · sem janelas nas divisas · telhado de uma água' },
     { d: 8, st: { view: 'planta', floor: 1, plan: true }, cam: move([0, 36, .08], [0, y1, 0], [0, 31, 5], [0, y1, 0]), cap: '4 apartamentos por andar · cozinha junto à janela · cotas em todas as paredes',
       ev: [[1.0, () => room03('Dormitório')], [3.2, () => room03('Banheiro')], [5.4, () => room03('Sala')]] },
@@ -517,7 +517,7 @@ function stopPresentation() {
   if (!presenting) return;
   presenting = false; document.body.classList.remove('presenting'); capEl.classList.remove('show'); controls.enabled = true;
   stopLot(); setNight(false); LOT_SPEED = +(new URLSearchParams(location.search).get('lotspeed') || 1);
-  floorSel = 'all'; applyFloors(); goView('fachada'); syncPanel(); hideHover();
+  floorSel = 'all'; applyFloors(); goView('entrada'); syncPanel(); hideHover();
 }
 function presTick(now) {
   const t = (now - presT0) / 1000;
@@ -567,7 +567,7 @@ function startCover() {
 }
 function stopCover() {
   if (!covering) return;
-  covering = false; document.body.classList.remove('cover'); mast.visible = false; controls.enabled = true; setNight(false); goView('fachada'); syncPanel();
+  covering = false; document.body.classList.remove('cover'); mast.visible = false; controls.enabled = true; setNight(false); goView('entrada'); syncPanel();
 }
 coverBtn.onclick = startCover; coverClose.onclick = stopCover;
 if (new URLSearchParams(location.search).get('cover') === '1') setTimeout(startCover, 600);
@@ -655,7 +655,7 @@ function loop(now) {
   adaptRes(dt);
 }
 applyFloors(); refreshUI(); setPlanCut(false);
-goView('fachada', true); helpEl.classList.remove('gone');
+goView('entrada', true); helpEl.classList.remove('gone');
 // atalhos por URL: ?view=fachada|entrada|iso|planta|terreno|walk  &floor=all|0..4  &night=1  &cut=0
 {
   const qs = new URLSearchParams(location.search);

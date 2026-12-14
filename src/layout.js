@@ -7,27 +7,11 @@
    Com esses quatro lados e a área, o quadrilátero é único (não é um trapézio com lados paralelos).
    ================================================================ */
 const rad = Math.PI / 180;
-export const DEED = { frente: 15.0, direito: 25.07, esquerdo: 21.85, fundos: 11.0, area: 275.0 };
-
-/* ---------- 1. quadrilátero da matrícula em (u,v): u ao longo da frente (rua da loja), v para dentro do lote ----------
-   Visto da rua, o lado ESQUERDO é o "lado direito de quem do imóvel olha para a rua" da matrícula (25,07 m). */
-function quad(deg) {
-  const th = deg * rad, a = DEED.direito, b = DEED.esquerdo;
-  const BL = [a * Math.cos(th), a * Math.sin(th)], FR = [DEED.frente, 0];
-  const dx = FR[0] - BL[0], dy = FR[1] - BL[1], d = Math.hypot(dx, dy);
-  const t = (DEED.fundos ** 2 - b ** 2 + d ** 2) / (2 * d), h2 = DEED.fundos ** 2 - t * t;
-  if (h2 < 0) return null;
-  const h = Math.sqrt(h2), ex = dx / d, ey = dy / d, nx = -ey, ny = ex;
-  const BR = [BL[0] + t * ex + h * nx, BL[1] + t * ey + h * ny];
-  return [[0, 0], FR, BR, BL];                                   // FL, FR, BR, BL
-}
+/* terreno informado pelo Gabri (14/12/2026): ENTRADA do condomínio = frente de 11,00 m (z−) · LOJA = fundos de 13,00 m (z+) · laterais ~25 m */
+export const DEED = { entrada: 11.0, loja: 13.0, direito: 25.0, esquerdo: 25.0, area: 0 };
+const H_LOT = Math.sqrt(25 ** 2 - 1);                            // trapézio simétrico: laterais de 25,00 m
+const UV = [[0, 0], [13, 0], [12, H_LOT], [1, H_LOT]];           // FL, FR, BR, BL  (aresta 0 = loja 13 m · aresta 2 = entrada 11 m)
 const polyArea = (P) => Math.abs(P.reduce((s, p, i) => s + p[0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * p[1], 0)) / 2;
-function solveQuad() {
-  let lo = 90, hi = 100;                                         // a área cruza 275 m² entre 90° e 100°
-  for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; (polyArea(quad(m)) - DEED.area) * (polyArea(quad(lo)) - DEED.area) > 0 ? (lo = m) : (hi = m); }
-  return quad((lo + hi) / 2);
-}
-const UV = solveQuad();                                          // [FL, FR, BR, BL]
 const centroid = (P) => {
   let A = 0, cx = 0, cy = 0;
   for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length], c = x0 * y1 - x1 * y0; A += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c; }
@@ -37,10 +21,10 @@ const CEN = centroid(UV);
 /** mundo: x ao longo da rua da loja (+z = rua da loja), centro de gravidade do lote na origem */
 export const WORLD_LOT = UV.map(([u, v]) => [u - CEN[0], CEN[1] - v]);          // FL, FR, BR, BL  (x,z)
 export const LOT_AREA = polyArea(WORLD_LOT);
-export const LOT_SIDES = { frente: DEED.frente, direito: DEED.direito, esquerdo: DEED.esquerdo, fundos: DEED.fundos };
+export const LOT_SIDES = { entrada: 11, loja: 13, direito: 25, esquerdo: 25 };
 
 /* ---------- 2. referencial do prédio: girado para alinhar o corredor com as divisas laterais ---------- */
-export const PHI_DEG = -8;                       // escolhido pela busca (tools/plan_search.mjs)
+export const PHI_DEG = 0;                       // escolhido pela busca (tools/plan_search.mjs)
 export const THETA = -PHI_DEG * rad;             // rotation.y do grupo do prédio
 const cT = Math.cos(THETA), sT = Math.sin(THETA);
 export const toLocal = ([x, z]) => [x * cT - z * sT, x * sT + z * cT];
@@ -77,22 +61,20 @@ export function edgeZ(P, i, x) { const a = P[i], b = P[(i + 1) % P.length]; retu
 export function edgeX(P, i, z) { const a = P[i], b = P[(i + 1) % P.length]; return a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); }
 
 /* ---------- 4. parâmetros do projeto ---------- */
-export const C_W = 1.9;          // corredor (livre)
-export const T_COR = .15;        // parede apto × corredor
-export const T_ROW = .2;         // parede entre apartamentos da mesma lateral
-export const T_EXT = .25;        // paredes externas laterais
+export const C_W = 1.5;          // corredor (livre)
+export const T_COR = .12;        // parede apto × corredor
+export const T_ROW = .15;        // parede entre apartamentos da mesma lateral
+export const T_EXT = .25;       // paredes externas laterais
 export const T_END = .25;        // paredes das fachadas (térreo e cabeceira do corredor)
 export const T_GUARD = .1;       // guarda-corpo / platibanda da sacada
-export const BD = 1.3;           // profundidade mínima das sacadas (DENTRO do lote: nunca sobre a calçada)
+export const BD = 0.7;           // profundidade mínima das sacadas (DENTRO do lote: nunca sobre a calçada)
 export const STAIR_LEN = 3.3;
 export const MIN_W = 3.0, MIN_L = 6.2;
 
-/* resultado da busca (tools/plan_search.mjs): posição do eixo do corredor e as três fileiras de cada lateral */
-export const PLAN = {            // 4 apartamentos por andar (2 fileiras por lateral): 6 não cabem com área digna
-  xc: -0.67,
-  left: { za: -8.06, l: [8.57, 7.65] },
-  right: { za: -6.89, l: [8.67, 7.26] },
-};
+export const UTIL_TARGET = 35.0;                 // m² ÚTEIS por apartamento (sala+cozinha+dormitório+banheiro, sem varanda)
+/** util = w·(l−0,12) − (BW+0,06)·BL + (BW−0,06)·(BL−0,12), com BW=1,8 e BL=1,55  →  l = 35,3948/w + 0,12 */
+export const lenForUtil = (w) => (UTIL_TARGET + 1.86 * 1.55 - 1.74 * 1.43) / w + 0.12;
+export const PLAN = { xc: 0 };
 
 /** polígono interno (recuado das paredes) usado para testar se um retângulo cabe no lote */
 export const innerPoly = () => shrink(LOCAL_LOT, [T_GUARD, T_EXT, T_GUARD, T_EXT]);
@@ -120,10 +102,25 @@ export function evalSide(S, side, xc, za, l, minW = MIN_W, minL = MIN_L) {
   return rows;
 }
 
-/** devolve o layout completo para o modelo e para as plantas */
+/** resolve as 3 fileiras de uma lateral: cada apto com 35,00 m² úteis; sacadas (BD) nas duas pontas, dentro do lote */
+export function solveSide(S, side, xc, extra = 0) {
+  const xi = xc + side * (C_W / 2 + T_COR), rows = [];
+  let z = Math.min(...S.map((p) => p[1])) + BD;
+  for (let k = 0; k < 3; k++) {
+    // o lote alarga com z: a largura útil de cada fileira é limitada pela sua ponta estreita (z0)
+    const w = maxWidth(S, side, xi, z - (k === 0 ? BD : 0), z + .5), l = lenForUtil(w);
+    rows.push({ k, z0: z, z1: z + l, l, w, area: w * l, xi, xo: xi + side * w });
+    z += l + T_ROW + extra;
+  }
+  const zTop = Math.max(...S.map((p) => p[1]));
+  const last = rows[2].z1 + BD;
+  return { rows, over: last - zTop };
+}
 export function computeLayout(plan = PLAN) {
   const S = innerPoly(), xc = plan.xc;
-  const L = evalSide(S, -1, xc, plan.left.za, plan.left.l, 0, 0), R = evalSide(S, 1, xc, plan.right.za, plan.right.l, 0, 0);
-  if (!L || !R) throw new Error('layout não cabe no lote — rode tools/plan_search.mjs');
-  return { xc, c: C_W, S, sides: { '-1': L, '1': R }, local: LOCAL_LOT, world: WORLD_LOT, theta: THETA };
+  let L = solveSide(S, -1, xc), R = solveSide(S, 1, xc);
+  let ex = 0;                                                                 // a folga vira espessura da parede entre fileiras: sacadas em exatamente 0,70 m
+  for (let i = 0; i < 12; i++) { ex = Math.max(0, ex - Math.max(L.over, R.over) / 2); L = solveSide(S, -1, xc, ex); R = solveSide(S, 1, xc, ex); }
+  if (!L || !R) throw new Error('layout não cabe no lote');
+  return { xc, c: C_W, S, sides: { '-1': L.rows, '1': R.rows }, over: Math.max(L.over, R.over), local: LOCAL_LOT, world: WORLD_LOT, theta: THETA };
 }

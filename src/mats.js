@@ -101,6 +101,9 @@ export const M = {
   doorWood: pbr('dark_wood', 1.0, { color: '#c9a37c', rough: .8 }),
   doorMain: pbr('dark_wood', 1.0, { color: '#8a6a52', rough: .7 }),
 
+  grayLight: pbr('painted_plaster_wall', 1.6, { color: '#c4c7ca', ns: 1.5, rough: 1, ao: 1 }),   // textura cinza claro (corredores e laterais)
+  ceilWhite: new THREE.MeshStandardMaterial({ color: '#fbfbf9', roughness: .92, metalness: 0 }),   // forro de gesso (drywall) branco
+  led: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff6e6', emissiveIntensity: 2.2, roughness: .4 }),
   wall: pbr('painted_plaster_wall', 2.4, { flat: true, color: '#f7f2e9', ns: .9, rough: 1, ao: .9 }),
   wallIn: pbr('painted_plaster_wall', 2.4, { flat: true, color: '#e8cfa4', ns: .8, rough: 1, ao: .9 }),
   concrete: pbr('concrete_floor_02', 2.5, { color: '#d0ccc4', ao: 1 }),
@@ -173,13 +176,14 @@ export function signMaterial(kind) {
 }
 
 /* ============ MODOS ============ */
-const planMats = [M.wall, M.wallIn, M.dark, M.woodStrip, M.concrete, M.slab, M.brick, M.graniteBlack, M.graniteWhite, M.brickExp];
+const planMats = [M.grayLight, M.wall, M.wallIn, M.dark, M.woodStrip, M.concrete, M.slab, M.brick, M.graniteBlack, M.graniteWhite, M.brickExp];
 for (const m of planMats) m.side = THREE.FrontSide;
 M.zinc.side = THREE.DoubleSide;
 /** materiais de parede/laje: no corte em planta ganham preenchimento sólido (poché) por stencil */
 export const CAP_MATS = new Set(planMats);
 export function setNightMaterials(night) {
   M.lamp.emissiveIntensity = night ? 3.2 : .25;
+  M.led.emissiveIntensity = night ? 6 : 2.2;
   M.lampWarm.emissiveIntensity = night ? 7 : 0;
   M.curtain.emissiveIntensity = night ? .5 : 0;
   M.glow.visible = M.glowRound.visible = night;
