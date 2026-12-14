@@ -581,13 +581,18 @@ mast.visible = false; mast.renderOrder = -5; scene.add(mast);
 let coverT0 = 0;
 function coverCam(t) {
   const sway = Math.sin(t * .22), lift = Math.sin(t * .17 + 1);
-  return { p: atFront(29 + sway * 1.5, 12 + sway * 3.2, 3.4 + lift * .5), t: atFront(-5, -1.5, 13.4) };
+  // celular em pé: recua a câmera para o prédio caber na largura (quanto mais estreita a tela, mais longe)
+  const pf = 1 + Math.max(0, 1 - camera.aspect) * .85;
+  return { p: atFront(29 * pf + sway * 1.5, 12 * pf + sway * 3.2, 3.4 + (pf - 1) * 7 + lift * .5), t: atFront(-5, -1.5, 13.4) };
 }
 function coverTick(now) {
   const c = coverCam((now - coverT0) / 1000);
   camera.position.copy(c.p); controls.target.copy(c.t); camera.lookAt(c.t);
   const dir = c.t.clone().sub(c.p).setY(0).normalize();
   mast.position.copy(c.t).addScaledVector(dir, 15); mast.position.y = 26; mast.lookAt(camera.position.x, mast.position.y, camera.position.z);
+  // título 3D: nunca mais largo que 92% da largura visível na distância dele
+  const dist = mast.position.distanceTo(camera.position), visW = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+  const ms = Math.min(1, .92 * visW / 46); mast.scale.set(ms, ms, 1);
 }
 function startCover() {
   if (covering || presenting) return;
