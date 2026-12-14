@@ -360,7 +360,7 @@ rows = [['QUADRO DE ÁREAS', 'm²'], ['Terreno (matrícula 67.124)', f2(wa)], ['
 tabela(s, 235, 270, rows, [112, 28], fs=6, rh=6.4)
 notes(s, 235, 188, [('OBSERVAÇÕES', True), ('1. Matrícula 67.124: 13,00 m de frente, 25,07 m (lado direito), 21,85 m (lado esquerdo), 11,00 m aos fundos, 275,00 m².', False),
                     ('2. Entrada do condomínio no lado de 11,00 m, nível 0,00. Loja pela rua do lado de 13,00 m, na cota -5,50 (desnível de 5,50 m).', False),
-                    ('3. Recuo frontal de 1,00 m com medidores de água (parede direita de quem entra) e energia (parede esquerda) nas paredes laterais.', False),
+                    ('3. Recuo frontal de 1,00 m com medidores de água (lado direito de quem entra) e energia (lado esquerdo) em painéis nas divisas laterais.', False),
                     ('4. Fachadas retas para as sacadas terem 0,70 m: sobram cunhas livres do lote junto à divisa de 11,00 m.', False),
                     ('5. Corredor no mínimo (1,20 m); 6 aptos por andar com a maior área útil que cabe.', False),
                     ('6. Recuos legais e taxa de ocupação NÃO foram verificados. Norte solar não informado.', False), ('7. Áreas obtidas do modelo 3D; conferir antes de qualquer aprovação.', False)])
@@ -383,6 +383,15 @@ for r in R:
         ax.add_patch(Rectangle(T((r['cx'] + .3, r['cz'] - .3)), .6, .6, fc='#2a72d6' if 'água' in r['name'] else '#e6b422', ec=INK, lw=.5, zorder=6))
 for w in D['dimWalls'][0]:
     draw_wall(ax, w)
+g_ = INFO.get('gate')
+if g_:
+    th = g_['th']; ux, uz = math.cos(th), math.sin(th)
+    for sx in (-1, 1):
+        cx_, cz_ = g_['x'] + sx * (g_['w'] / 2 + .12) * ux, g_['z'] + sx * (g_['w'] / 2 + .12) * uz
+        ax.add_patch(Rectangle(T((cx_ + .12, cz_ - .12)), .24, .24, fc=WALL, ec=INK, lw=.5, zorder=6))
+    a_, b_ = T((g_['x'] - g_['w'] / 2 * ux, g_['z'] - g_['w'] / 2 * uz)), T((g_['x'] + g_['w'] / 2 * ux, g_['z'] + g_['w'] / 2 * uz))
+    line(ax, a_, b_, lw=1.4, color='#222', z=6)
+    ax.text(*T((g_['x'], g_['z'] - .75)), 'PORTÃO DE ENTRADA 1,40 m', fontsize=4.6, ha='center', weight='bold', zorder=8)
 ax.text(*T((0, zB - 1.7)), 'ENTRADA DO CONDOMÍNIO · NÍVEL 0,00', fontsize=5.4, ha='center', weight='bold')
 notes(s, 235, 270, [('NOTAS', True), (f'• 6 apartamentos por pavimento, {f2(UL)} m² (lado esq.) e {f2(UR)} m² (lado dir.) ÚTEIS cada, o máximo que cabe.', False),
                     ('• Larguras livres: ' + ' · '.join(f2(r['w']) for r in rowsS[-1] + rowsS[1]) + ' m (todas ≥ 4,00 m).', False),
@@ -492,7 +501,7 @@ notes(s, 32, 278 - 4.8 * (len(rows) + 2), [('ESPECIFICAÇÕES (conforme modelo 3
                                            ('• Forro: gesso (drywall) branco rebaixado, pé-direito acabado 2,70 m, iluminação LED embutida; LED também no teto das sacadas e nas fachadas.', False),
                                            ('• Pé-direito 3,00 m entre pisos (laje de 15 cm). Sacadas de 0,70 m, dentro do lote, guarda-corpo de vidro.', False),
                                            ('• Portas 0,72 × 2,10 m; janelas de cozinha e quarto 1,20 × 1,00 m; janelas dos banheiros maxim-ar 0,60 × 0,60 m.', False),
-                                           ('• Recuo frontal de 1,00 m com medidores de água e energia nas paredes laterais.', False),
+                                           ('• Portão de entrada (1,40 m) só na entrada do condomínio; sem muros laterais. Recuo frontal de 1,00 m com medidores de água e energia em painéis nas divisas laterais.', False),
                                            ('• Pisos: porcelanato polido em apartamentos, corredores e sacadas; banheiros em cerâmica. Escada do condomínio: granito preto absoluto.', False),
                                            ('• Cobertura: telhado de uma água em telha de zinco preta; 3 churrasqueiras, pia e 3 banheiros.', False),
                                            ('• Quadro de esquadrias e acabamentos extraídos do modelo 3D; não confirmados em projeto executivo.', False)], fs=6.2)

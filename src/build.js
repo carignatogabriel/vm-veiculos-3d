@@ -304,25 +304,33 @@ export function buildBuilding() {
       drywall(g, y0, [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]], sp, e); }
   }
 
-  /* ================= ENTRADA (nível 0,00): recuo frontal de 1,00 m, muros laterais e medidores ================= */
+  /* ================= ENTRADA (nível 0,00): pátio frontal (recuo de 1,00 m), portão de entrada e medidores ================= */
   {
     const g = floors[0], y0 = 0;
     setWallSink(dimWalls[0]);
+    const yard = clipPoly(WORLD_LOT, 0, 1, zB), strip = clipPoly(yard, 0, -1, -(zB - SETBACK));
+    floorPoly(g, yard, y0 - .01, M.sidewalk);                                                   // pátio de entrada pavimentado, sem muros laterais
+    polyRoom('Recuo frontal de 1,00 m · medidores', 0, strip, y0 + .02, 'Entrada · nível 0,00', 'servico');
+    // medidores de água (lado esquerdo) e energia (lado direito) em painéis na divisa lateral, dentro do recuo de 1,00 m
+    const side = (sd) => (sd < 0 ? (z) => edgeX(WORLD_LOT, 3, z) : (z) => edgeX(WORLD_LOT, 1, z));
+    for (const sd of [-1, 1]) {
+      const ex = side(sd), zm = zB - .62, xm = ex(zm) + (sd < 0 ? .32 : -.32), kind = sd < 0 ? matLabelWater : matLabelEnergy;
+      const cab = new THREE.Group(); cab.position.set(xm, 0, zm); cab.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(cab);
+      box(cab, 0, 1.0, -.07, .95, 2.0, .2, M.grayLight);                                         // pilar do painel
+      box(cab, 0, 1.25, .1, .75, .8, .16, M.steel); box(cab, 0, 1.25, .185, .66, .7, .01, M.glass, false);
+      for (const mx of [-.2, .2]) { cyl(cab, mx, 1.3, .2, .09, .04, M.white, 16).rotation.x = Math.PI / 2; box(cab, mx, 1.12, .2, .16, .05, .01, kind, false); }
+      box(cab, 0, 1.72, .1, .5, .09, .17, kind, false);
+      rectRoom(sd < 0 ? 'Medidor de água' : 'Medidor de energia', 0, xm - .4, xm + .4, zm - .4, zm + .4, 1.3, 'Entrada · recuo frontal', 'servico', { kindLabel: sd < 0 ? 'água' : 'energia' });
+    }
+    // PORTÃO DE ENTRADA (só na entrada do condomínio, na divisa do lado de 11 m): 2 pilares + folha de ripas pretas, com LED
     {
-      const strip = clipPoly(clipPoly(WORLD_LOT, 0, 1, zB), 0, -1, -(zB - SETBACK));
-      floorPoly(g, strip, y0 - .01, M.sidewalk);
-      polyRoom('Recuo frontal de 1,00 m · medidores', 0, strip, y0 + .02, 'Entrada · nível 0,00', 'servico');
-      const side = (sd) => (sd < 0 ? (z) => edgeX(WORLD_LOT, 3, z) : (z) => edgeX(WORLD_LOT, 1, z));
-      for (const sd of [-1, 1]) {
-        const ex = side(sd), zStart = sd < 0 ? WORLD_LOT[3][1] : WORLD_LOT[2][1], inx = sd < 0 ? .1 : -.1;
-        wall(g, [ex(zStart) + inx, zStart], [ex(zB) + inx, zB], { t: .2, y0, h: 2.3, mat: M.grayLight });
-        const zm = zB - .62, xm = ex(zm) + (sd < 0 ? .2 : -.2), kind = sd < 0 ? matLabelWater : matLabelEnergy;
-        const cab = new THREE.Group(); cab.position.set(xm, 0, zm); cab.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(cab);
-        box(cab, 0, 1.25, 0, .75, .8, .16, M.steel); box(cab, 0, 1.25, .085, .66, .7, .01, M.glass, false);
-        for (const mx of [-.2, .2]) { cyl(cab, mx, 1.3, .1, .09, .04, M.white, 16).rotation.x = Math.PI / 2; box(cab, mx, 1.12, .1, .16, .05, .01, kind, false); }
-        box(cab, 0, 1.72, 0, .5, .09, .17, kind, false);
-        rectRoom(sd < 0 ? 'Medidor de água' : 'Medidor de energia', 0, xm - .4, xm + .4, zm - .4, zm + .4, 1.3, 'Entrada · recuo frontal', 'servico', { kindLabel: sd < 0 ? 'água' : 'energia' });
-      }
+      const zg = edgeZ(WORLD_LOT, 2, xc), gw = 1.4, th = Math.atan2(WORLD_LOT[2][1] - WORLD_LOT[3][1], WORLD_LOT[2][0] - WORLD_LOT[3][0]);
+      const G = new THREE.Group(); G.position.set(xc, 0, zg + .15); G.rotation.y = -th; g.add(G);
+      for (const sx of [-1, 1]) { box(G, sx * (gw / 2 + .12), 1.2, 0, .24, 2.4, .24, M.graniteBlack); box(G, sx * (gw / 2 + .12), 2.43, 0, .3, .06, .3, M.graniteBlack); const lm = box(G, sx * (gw / 2 + .12), 2.0, -.125, .1, .14, .02, M.led, false); lm.userData.noAO = true; }
+      box(G, 0, 2.05, 0, gw, .06, .06, M.dark); box(G, 0, .12, 0, gw, .06, .06, M.dark);
+      for (let i = 0; i < 11; i++) box(G, -gw / 2 + .08 + i * (gw - .16) / 10, 1.08, 0, .035, 1.9, .035, M.dark);
+      box(G, gw / 2 - .12, 1.05, -.06, .05, .22, .03, M.steel, false);                           // puxador
+      info.gate = { x: xc, z: zg + .15, w: gw, th };
     }
     setWallSink(null);
   }
