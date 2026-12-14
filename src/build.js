@@ -169,21 +169,25 @@ export function buildBuilding() {
       sconceAt(g, [mid - .78, edgeZ(lot, ei, mid - .78)], nOut, y0 + 1.55); sconceAt(g, [mid + .78, edgeZ(lot, ei, mid + .78)], nOut, y0 + 1.55);
     }
 
-    // paredes externas laterais (TIJOLO À VISTA) acompanhando a divisa, e divisórias entre apartamentos
+    // paredes externas laterais (cinza claro) acompanhando a divisa, e divisórias entre apartamentos da mesma lateral
     for (const sd of [-1, 1]) {
-      const rws = sides[String(sd)], r0 = rws[0], r1 = rws[1], zmid = (r0.z1 + r1.z0) / 2, bx = sd < 0 ? bxL : bxR;
-      const A = [r1.xo, edgeZ(lot, 0, r1.xo)], Bp = [r1.xo, zmid], C = [r0.xo, zmid], D = [r0.xo, edgeZ(lot, 2, r0.xo)];
-      const poly = sd < 0 ? [lot[3], lot[0], A, Bp, C, D] : [lot[1], lot[2], D, C, Bp, A];
+      const rws = sides[String(sd)], bx = sd < 0 ? bxL : bxR;
+      // linha interna em degraus (face externa de cada fileira), do fundo (z−, entrada) à frente (z+, loja)
+      const zm = [(rws[0].z1 + rws[1].z0) / 2, (rws[1].z1 + rws[2].z0) / 2];
+      const inner = [[rws[0].xo, edgeZ(lot, 2, rws[0].xo)], [rws[0].xo, zm[0]], [rws[1].xo, zm[0]], [rws[1].xo, zm[1]], [rws[2].xo, zm[1]], [rws[2].xo, edgeZ(lot, 0, rws[2].xo)]];
+      const poly = sd < 0 ? [lot[3], lot[0], ...[...inner].reverse()] : [lot[1], lot[2], ...inner];
       prism(g, poly, y0, HW - .002 * (sd + 2), M.grayLight);
-      const xo = Math.abs(r0.xo - XI[sd]) > Math.abs(r1.xo - XI[sd]) ? r0.xo : r1.xo;
-      prism(g, [[XI[sd], r0.z1], [xo, r0.z1], [xo, r1.z0], [XI[sd], r1.z0]], y0, HW - .001, M.grayLight);
-      regDim(f, [r0.xo, r0.z0], [r0.xo, r0.z1], 0); regDim(f, [r1.xo, r1.z0], [r1.xo, r1.z1], 0);
+      for (let i = 0; i < 2; i++) {
+        const ra = rws[i], rb = rws[i + 1], xo = Math.abs(ra.xo - XI[sd]) > Math.abs(rb.xo - XI[sd]) ? ra.xo : rb.xo;
+        prism(g, [[XI[sd], ra.z1], [xo, ra.z1], [xo, rb.z0], [XI[sd], rb.z0]], y0, HW - .001, M.grayLight);
+      }
+      for (const rw of rws) regDim(f, [rw.xo, rw.z0], [rw.xo, rw.z1], 0);
     }
 
     // paredes do corredor (tijolo à vista) com portas e janelas de cada apartamento
     for (const sd of [-1, 1]) {
       const rws = sides[String(sd)], pa = [XW[sd], edgeZ(Mid, 2, XW[sd])], pb = [XW[sd], edgeZ(Mid, 0, XW[sd])], op = [];
-      rws.forEach((rw, k) => { const g2 = aptGeom(rw, k); const zOf = (s) => (k === 0 ? rw.z0 + s : rw.z1 - s), seg = (sa, sb, o) => { const za = zOf(sa), zb = zOf(sb); op.push({ s0: Math.min(za, zb) - pa[1], s1: Math.max(za, zb) - pa[1], ...o }); };
+      rws.forEach((rw, k) => { const g2 = aptGeom(rw, k); const zOf = (s) => (k !== 2 ? rw.z0 + s : rw.z1 - s), seg = (sa, sb, o) => { const za = zOf(sa), zb = zOf(sb); op.push({ s0: Math.min(za, zb) - pa[1], s1: Math.max(za, zb) - pa[1], ...o }); };
         seg(g2.door[0], g2.door[1], { y0: 0, y1: 2.1, type: 'door', toward: [sd, 0], leaf: 'main' });
         seg(g2.kwin[0], g2.kwin[1], { y0: 1.1, y1: 2.1, type: 'window', curtain: [sd, 0] });
         seg(g2.bwin[0], g2.bwin[1], { y0: .9, y1: 2.1, type: 'window', curtain: [sd, 0] });
@@ -206,7 +210,7 @@ export function buildBuilding() {
     };
   }
   function buildApt(g, f, rw, sd, k, y0, tag) {
-    const back = k === 0, G = aptGeom(rw, k), { w, l, sw, BW, BL } = G, sx = sd, xi = XI[sd];
+    const back = k !== 2, endRow = k !== 1, G = aptGeom(rw, k), { w, l, sw, BW, BL } = G, sx = sd, xi = XI[sd];
     const n = k * 2 + (sd < 0 ? 1 : 2), apt = `Apto ${String(n).padStart(2, '0')}`;
     const P = (u, s) => [xi + sx * u, back ? rw.z0 + s : rw.z1 - s];
     const dz = back ? 1 : -1;
@@ -217,8 +221,10 @@ export function buildBuilding() {
 
     // sacada dentro do lote + parede de fundo da sala com porta de correr de vidro
     const zEnd = back ? rw.z0 : rw.z1;
-    const bPoly = balcony(g, y0, rw, sd, back, 'Varanda', `${apt} · ${tag}`, f);
-    W_([Math.min(xi, rw.xo), zEnd], [Math.max(xi, rw.xo), zEnd], { t: T_COR, mat: M.graniteWhite, open: [{ s0: .35, s1: Math.abs(rw.xo - xi) - .35, y0: 0, y1: 2.35, type: 'glass', curtain: [0, dz] }] });
+    if (endRow) {                                  // só as fileiras das pontas (k = 0 e 2) têm fachada: varanda + porta de correr de vidro
+      balcony(g, y0, rw, sd, back, 'Varanda', `${apt} · ${tag}`, f);
+      W_([Math.min(xi, rw.xo), zEnd], [Math.max(xi, rw.xo), zEnd], { t: T_COR, mat: M.graniteWhite, open: [{ s0: .35, s1: Math.abs(rw.xo - xi) - .35, y0: 0, y1: 2.35, type: 'glass', curtain: [0, dz] }] });
+    }
 
     // dormitório: divisória com porta; banheiro de canto
     W_(P(0, sw), P(w, sw), { t: .12, mat: M.wallIn, open: [{ s0: BW + .35, s1: BW + 1.15, y0: 0, y1: 2.05, type: 'door', toward: dirW(0, 1) }] });

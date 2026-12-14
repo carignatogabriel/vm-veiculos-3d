@@ -697,6 +697,13 @@ applyLook(); goView('entrada', true); helpEl.classList.remove('gone');
   }
 }
 // os atalhos valem só na carga: limpa a URL para que atualizar a página sempre comece na fachada
+// ?dump=1: escreve os dados do modelo (paredes, ambientes, informações) como JSON no DOM (usado para gerar as plantas em PDF)
+if (new URLSearchParams(location.search).get('dump')) {
+  const pre = document.createElement('pre'); pre.id = 'dump';
+  pre.textContent = JSON.stringify({ dimWalls: getDimWalls(), rooms: getRooms().map(({ mesh, ...r }) => r), info: getInfo() });
+  document.body.appendChild(pre);
+}
 if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 requestAnimationFrame(loop);
 window.__app = { camera, controls, scene, goView, rooms, renderer, INFO, B, toW, dimWalls: getDimWalls(), THETA, LOT, get pr() { return pr; } };
+
