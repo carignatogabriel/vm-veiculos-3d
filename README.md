@@ -6,9 +6,9 @@ Modelo 3D interativo, no navegador, do edifício **VM Veículos**: loja no térr
 
 ## O projeto
 
-- **Terreno** (medidas informadas pelo proprietário): **frente de 11,00 m** (entrada do condomínio, fachada em granito preto), **fundos de 13,00 m** (loja, parede em tijolo à vista) e laterais de **25,00 m** (≈ 300 m²).
-- Térreo: loja de veículos (fundos de 13 m) e hall do condomínio com escada em granito preto absoluto (frente de 11 m).
-- 3 andares com **6 apartamentos por andar** (18 no total), cada um com **35,00 m² úteis** (largura ≥ 4 m). **Sacadas com no máximo 0,70 m**, dentro do lote. Corredor de 1,50 m, paredes do corredor e laterais externas em textura cinza claro; forro de gesso (drywall) branco rebaixado com iluminação de LED nos corredores e apartamentos.
+- **Terreno da matrícula nº 67.124** (lote 47, quadra 149, Rua Padre Sabóia de Medeiros, Vila Maria, São Paulo): **13,00 m** de frente, **25,07 m** (lado direito), **21,85 m** (lado esquerdo) e **11,00 m** aos fundos — **275,00 m²**. A loja fica no lado de 13,00 m; a entrada do condomínio, no lado de 11,00 m.
+- Térreo: loja de veículos (lado de 13 m, fachada em tijolo à vista) e hall do condomínio com escada em granito preto absoluto (lado de 11 m, fachada em granito preto).
+- 3 andares com **6 apartamentos por andar** (18 no total), cada um com a **maior área útil que cabe** (≈ 30,8 m² úteis, largura ≥ 4 m). Corredor no mínimo (**1,20 m**). **Sacadas com 0,70 m** de profundidade, dentro do lote: as fachadas são retas e sobram cunhas livres do lote junto à divisa de 11 m. Paredes de corredores e laterais em textura cinza claro; forro de gesso branco rebaixado com LED.
 - Cozinha junto à janela (parede do corredor), porcelanato polido nos apartamentos, corredores e sacadas.
 - Acabamentos: fachadas em **granito preto absoluto e branco**, laterais e corredores em **tijolo à vista**.
 - Cobertura: área de lazer com 3 churrasqueiras, pia e 3 banheiros, sob **telhado de zinco preto de uma água** (caimento para a rua da loja).

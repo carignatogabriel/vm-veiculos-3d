@@ -7,7 +7,7 @@ import { computeLayout, LOCAL_LOT, WORLD_LOT, LOT_AREA, THETA, shrink, edgeZ, ed
 export { setNightMaterials } from './mats.js';
 
 /* ================================================================
-   PROJETO: terreno da matrícula nº 67.124 (15,00 · 25,07 · 21,85 · 11,00 m · 275 m²).
+   PROJETO: terreno da matrícula nº 67.124 (13,00 · 25,07 · 21,85 · 11,00 m · 275 m²). O prédio ocupa a PEGADA LOCAL_LOT (lote recortado por duas fachadas retas).
    O prédio vive num grupo GIRADO (THETA) para alinhar o corredor com as divisas laterais.
    Lado de 15 m (z+ local) = rua da LOJA · lado de 11 m = entrada do CONDOMÍNIO (fundos da matrícula).
    Sacadas ficam DENTRO do lote (nunca sobre a calçada).
@@ -128,7 +128,7 @@ export function buildBuilding() {
 
   /* ---- escada em U em granito preto absoluto ---- */
   function stairs(g, y0) {
-    const n = 8, rise = 1.5 / n, tread = .28, wFl = .62, xL = xc - .36, xR = xc + .36, front = zs1 - .12;
+    const n = 8, rise = 1.5 / n, tread = .28, wFl = .5, xL = xc - .3, xR = xc + .3, front = zs1 - .12;
     for (let k = 0; k < n; k++) box(g, xL, y0 + (k + 1) * rise / 2, front - k * tread - tread / 2, wFl, (k + 1) * rise, tread, M.graniteBlack);
     const landZ1 = front - n * tread;
     box(g, xc, y0 + 1.5 - .1, (zs0 + landZ1) / 2, c - .12, .2, landZ1 - zs0, M.graniteBlack);
@@ -355,7 +355,7 @@ export function buildBuilding() {
     // telhado de UMA ÁGUA em zinco preto: construído no referencial da RUA (o grupo gira contra o prédio), cai para a rua da loja;
     // pilares e terças só existem onde há lote (interseção com o polígono), nada fica fora da divisa
     const RW = new THREE.Group(); RW.rotation.y = -THETA; g.add(RW);
-    const Wp = WORLD_LOT, zmin = Math.min(...Wp.map((p) => p[1])), zmax = Math.max(...Wp.map((p) => p[1])), yHi = yD + 4.3, yLo = yD + 3.1;
+    const Wp = LOCAL_LOT, zmin = Math.min(...Wp.map((p) => p[1])), zmax = Math.max(...Wp.map((p) => p[1])), yHi = yD + 4.3, yLo = yD + 3.1;
     const yR = (z) => yHi - (yHi - yLo) * (z - zmin) / (zmax - zmin);
     const spanAt = (z) => {
       const xs = [];

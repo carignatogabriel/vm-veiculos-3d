@@ -12,6 +12,8 @@ T = lambda p: (-p[0], p[1])   # planta: x invertido (giro de 180°) -> entrada (
 lot, Sw, xc, c = LY['lot'], LY['Sw'], LY['xc'], LY['c']
 rowsS = {int(k): v for k, v in LY['sides'].items()}
 DATE = '14/12/2026'
+world = LY['world']
+UL, UR = LY['util']['-1'], LY['util']['1']
 NSHEETS = 8
 
 
@@ -37,7 +39,7 @@ def sheet(title, scale, n):
         s.plot([xx, xx], [y0, y0 + 24], color=INK, lw=.6, zorder=11)
     T_ = lambda x, y, t, **k: s.text(x, y, t, zorder=12, **k)
     T_(x0 + 3, y0 + 31, 'VM VEÍCULOS · EDIFÍCIO MISTO (COMÉRCIO + 18 APARTAMENTOS)', fontsize=8.5, weight='bold', va='center')
-    T_(x0 + 3, y0 + 26.3, 'Terreno 11,00 × 13,00 × 25,00 m · gerado a partir do modelo 3D', fontsize=5.5, va='center', color='#444')
+    T_(x0 + 3, y0 + 26.3, 'Matrícula 67.124 · 275,00 m² · gerado a partir do modelo 3D', fontsize=5.5, va='center', color='#444')
     T_(x0 + 3, y0 + 20, 'CONTEÚDO', fontsize=4.8, color='#555'); T_(x0 + 3, y0 + 14.2, title, fontsize=7.6, weight='bold')
     T_(x0 + 108, y0 + 20, 'ESCALA', fontsize=4.8, color='#555'); T_(x0 + 108, y0 + 14.2, scale, fontsize=8, weight='bold')
     T_(x0 + 143, y0 + 20, 'FOLHA', fontsize=4.8, color='#555'); T_(x0 + 143, y0 + 14.2, f'{n:02d}/{NSHEETS:02d}', fontsize=8, weight='bold')
@@ -250,37 +252,41 @@ lot_area = pa(lot)
 # 1) implantação
 fig, s = sheet('IMPLANTAÇÃO E QUADRO DE ÁREAS', '1:200', 1)
 ax = plan_ax(fig, 48, 40, (-11, 11), (-14.5, 14.5), 200)
-poly(ax, lot, fc='#f1f2f3', lw=1.2, z=1); poly(ax, [lot[3], lot[0], Sw[0], Sw[3]], z=2); poly(ax, [lot[1], lot[2], Sw[2], Sw[1]], z=2)
-ax.text(0, -0.5, 'PROJEÇÃO DA EDIFICAÇÃO\n(ocupa todo o lote no modelo, sem recuos)', fontsize=6, ha='center', va='center', zorder=6)
-dim(ax, lot[3], lot[2], 1.8, f2(math.dist(lot[3], lot[2])) + '  (FRENTE · ENTRADA)', 5.6, side=-1, auto=True)
-dim(ax, lot[0], lot[1], 1.8, f2(math.dist(lot[0], lot[1])) + '  (FUNDOS · LOJA)', 5.6, side=1, auto=True)
-dim(ax, lot[3], lot[0], 1.8, f2(math.dist(lot[3], lot[0])), 5.6, side=1, auto=True)
-dim(ax, lot[2], lot[1], 1.8, f2(math.dist(lot[2], lot[1])), 5.6, side=-1, auto=True)
-rows = [['QUADRO DE ÁREAS', 'm²'], ['Terreno (trapézio 11 × 13 × 25 m)', f2(lot_area)], ['Projeção da edificação (por pavimento)', f2(lot_area)],
+poly(ax, world, fc='#f4f4f5', lw=1.2, z=1)
+poly(ax, lot, fc='#c9ccd0', lw=.8, z=2)
+ax.text(*T((0, -0.4)), 'PROJEÇÃO DA EDIFICAÇÃO\n(fachadas retas · sacadas de 0,70 m)', fontsize=6, ha='center', va='center', zorder=6)
+ax.text(*T((0, -12.2)), 'ÁREA LIVRE', fontsize=4.6, ha='center', va='center', zorder=6, color='#444')
+dim(ax, world[3], world[2], 1.8, f2(math.dist(world[3], world[2])) + '  (FUNDOS DA MATRÍCULA · ENTRADA)', 5.4, side=-1, auto=True)
+dim(ax, world[0], world[1], 1.8, f2(math.dist(world[0], world[1])) + '  (FRENTE DA MATRÍCULA · LOJA)', 5.4, side=1, auto=True)
+dim(ax, world[3], world[0], 1.8, f2(math.dist(world[3], world[0])) + '  (LADO DIREITO)', 5.4, side=1, auto=True)
+dim(ax, world[2], world[1], 1.8, f2(math.dist(world[2], world[1])) + '  (LADO ESQUERDO)', 5.4, side=-1, auto=True)
+foot = LY['foot_area']; wa = pa(world)
+rows = [['QUADRO DE ÁREAS', 'm²'], ['Terreno (matrícula 67.124)', f2(wa)], ['Projeção da edificação (por pavimento)', f2(foot)], ['Taxa de ocupação (projeção ÷ terreno)', f2(100 * foot / wa) + ' %'],
         ['Térreo: loja de veículos', f2(sumk(0, 'comercial'))], ['Térreo: hall, escada, bicicletário e medidores', f2(sumk(0, 'circulacao') + sumk(0, 'servico'))],
-        ['Pav. tipo: 6 apartamentos × 35,00 m² úteis', f2(util)], ['Pav. tipo: 6 varandas (0,70 m de profundidade)', f2(sumk(1, 'varanda'))],
+        [f'Pav. tipo: 6 aptos ({f2(UL)} / {f2(UR)} m² úteis cada)', f2(util)], ['Pav. tipo: 6 varandas (0,70 m de profundidade)', f2(sumk(1, 'varanda'))],
         ['Pav. tipo: corredor e escada', f2(sumk(1, 'circulacao'))], ['Total de apartamentos (3 pav. × 6)', '18'], ['Área útil residencial total (18 aptos)', f2(util * 3)],
         ['Cobertura: área de lazer (telhado zinco preto)', f2(sumk(4, 'lazer'))]]
 tabela(s, 235, 270, rows, [112, 28], fs=6, rh=6.4)
-notes(s, 235, 192, [('OBSERVAÇÕES', True), ('1. Entrada do condomínio na frente de 11,00 m; loja nos fundos de 13,00 m.', False),
-                    ('2. Laterais de 25,00 m (trapézio simétrico adotado a partir das medidas informadas).', False),
-                    ('3. A edificação ocupa todo o lote; recuos e taxa de ocupação NÃO foram verificados.', False),
-                    ('4. Norte solar não informado: sem indicação de norte.', False), ('5. Áreas obtidas do modelo 3D; conferir antes de qualquer aprovação.', False)])
+notes(s, 235, 188, [('OBSERVAÇÕES', True), ('1. Matrícula 67.124: 13,00 m de frente, 25,07 m (lado direito), 21,85 m (lado esquerdo), 11,00 m aos fundos, 275,00 m².', False),
+                    ('2. Loja no lado de 13,00 m; entrada do condomínio no lado de 11,00 m.', False),
+                    ('3. Fachadas retas para as sacadas terem 0,70 m: sobram cunhas livres do lote junto à divisa de 11,00 m.', False),
+                    ('4. Corredor no mínimo (1,20 m); apartamentos com a maior área útil que cabe (6 por andar).', False),
+                    ('5. Recuos legais e taxa de ocupação NÃO foram verificados. Norte solar não informado.', False), ('6. Áreas obtidas do modelo 3D; conferir antes de qualquer aprovação.', False)])
 figs.append(fig)
 
 # 2) térreo
 fig, s, ax = floor_sheet(2, 0, 'PLANTA BAIXA · TÉRREO')
-ax.text(*T((0, -15.4)), 'ENTRADA DO CONDOMÍNIO · FRENTE 11,00 m (GRANITO PRETO)', fontsize=5.2, ha='center')
-ax.text(*T((0, 14.9)), 'LOJA · FUNDOS 13,00 m (TIJOLO À VISTA)', fontsize=5.2, ha='center')
+ax.text(*T((0, -11.4)), 'ENTRADA DO CONDOMÍNIO (GRANITO PRETO)', fontsize=5.2, ha='center')
+ax.text(*T((0, 12.2)), 'LOJA · 13,00 m (TIJOLO À VISTA)', fontsize=5.2, ha='center')
 notes(s, 235, 270, [('NOTAS', True), ('• Pé-direito 3,00 m (laje de 15 cm); paredes externas e de corredor em textura cinza claro.', False),
-                    ('• Fachada frontal (11,00 m): granito preto absoluto.', False), ('• Fundos (13,00 m): tijolo à vista, com vitrines e porta da loja.', False),
+                    ('• Fachada de entrada: granito preto absoluto.', False), ('• Fachada da loja (13,00 m): tijolo à vista, com vitrines e porta.', False),
                     ('• Escada do condomínio em U, granito preto.', False)])
 figs.append(fig)
 
 # 3) pavimento tipo
 fig, s, ax = floor_sheet(3, 1, 'PLANTA BAIXA · PAVIMENTO TIPO (1º AO 3º)')
-notes(s, 235, 270, [('NOTAS', True), ('• 6 apartamentos por pavimento, 35,00 m² ÚTEIS cada (sala+cozinha, dormitório, banheiro).', False),
-                    ('• Larguras livres: 4,38 · 4,75 · 5,06 m (todas ≥ 4,00 m).', False), ('• Corredor de 1,50 m com escada em U; portas e janelas dos apartamentos voltadas ao corredor.', False),
+notes(s, 235, 270, [('NOTAS', True), (f'• 6 apartamentos por pavimento, {f2(UL)} m² (lado esq.) e {f2(UR)} m² (lado dir.) ÚTEIS cada, o máximo que cabe.', False),
+                    ('• Larguras livres: ' + ' · '.join(f2(r['w']) for r in rowsS[-1] + rowsS[1]) + ' m (todas ≥ 4,00 m).', False), ('• Corredor de 1,20 m (mínimo) com escada em U (lances de 0,50 m: a verificar); portas e janelas dos apartamentos voltadas ao corredor.', False),
                     ('• Sem janelas nas laterais externas.', False), ('• Varandas só nas fachadas, com 0,70 m de profundidade, dentro do lote.', False),
                     ('• Forro de gesso branco rebaixado (2,70 m) com LED embutido.', False)])
 rows = [['APTO', 'LARG.', 'COMPR.', 'ÚTIL (m²)']] + [[a['apt'].upper(), f2(a['w']), f2(a['l']), f2(a['util'])] for a in apts]
@@ -321,7 +327,7 @@ for idx, k in enumerate((0, 1, 2)):
     for i in range(len(pts) - 1):
         dim(ax, (xo, pts[i]), (xo, pts[i + 1]), 1.9, f2(pts[i + 1] - pts[i]), 6.2, side=-1)
     dim(ax, (xo, pts[0]), (xo, pts[-1]), 2.9, f2(pts[-1] - pts[0]), 6.2, side=-1)
-    a = apts[2 * k]
+    a = apts[k]
     rows = [['AMBIENTE', 'ÁREA (m²)']]
     for r in mine:
         if r['kind'] != 'varanda':
@@ -359,6 +365,6 @@ assert len(figs) == NSHEETS, len(figs)
 with PdfPages(O + 'Plantas_VM_Veiculos.pdf') as pdf:
     for i, fg in enumerate(figs):
         pdf.savefig(fg)
-        if i in (0, 1, 7): fg.savefig(O + f'prev_{i + 1}.png', dpi=75)
+        if i in (0, 2, 4): fg.savefig(O + f'prev_{i + 1}.png', dpi=75)
         plt.close(fg)
 print('ok', len(figs))

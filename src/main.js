@@ -213,7 +213,7 @@ function refreshWallDims() {
   wd.group = g; B.add(g); wake();
 }
 wallDimEl.onchange = () => { wd.key = '~'; refreshWallDims(); };
-const VIEW_NAMES = { fachada: 'FACHADA DOS FUNDOS (LOJA)', entrada: 'FACHADA FRONTAL (ENTRADA)', iso: 'PERSPECTIVA ISOMÉTRICA', planta: 'PLANTA BAIXA', terreno: 'IMPLANTAÇÃO / TERRENO', walk: 'PERCURSO INTERNO' };
+const VIEW_NAMES = { fachada: 'FACHADA DA LOJA (13 m)', entrada: 'FACHADA DE ENTRADA (11 m)', iso: 'PERSPECTIVA ISOMÉTRICA', planta: 'PLANTA BAIXA', terreno: 'IMPLANTAÇÃO / TERRENO', walk: 'PERCURSO INTERNO' };
 function refreshUI() {
   { const el = document.getElementById('tb-view'), fl = document.getElementById('tb-floor'); if (el) el.textContent = VIEW_NAMES[view] || ''; if (fl) fl.textContent = floorSel === 'all' ? 'TODOS' : floorSel === 0 ? 'TÉRREO' : floorSel === 4 ? 'COBERTURA' : floorSel + 'º PAV.'; }
   refreshWallDims();
@@ -256,7 +256,7 @@ document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { tech 
 
 const HELP_ORBIT = COARSE ? '1 dedo: girar · 2 dedos: zoom e mover · toque num ambiente: medidas' : 'Arraste: girar · Scroll: zoom · Botão direito: mover · Passe o mouse num ambiente: medidas';
 const HELP_WALK = COARSE ? 'Joystick: andar · arraste a tela: olhar · toque num ambiente: medidas' : 'Arraste: olhar · W A S D / setas: andar · Shift: correr';
-const HELP_LOT = 'Terreno · frente 11,00 m (entrada do condomínio) · fundos 13,00 m (loja) · laterais 25,00 m · ≈ 300 m²';
+const HELP_LOT = 'Terreno da matrícula 67.124 · 13,00 m (loja) · 11,00 m (entrada do condomínio) · laterais 25,07 m e 21,85 m · 275,00 m²';
 const helpEl = document.getElementById('help');
 const flr = () => (floorSel === 'all' ? 0 : floorSel);
 
@@ -459,16 +459,16 @@ function startLot(delayMs) {
   stopLot();
   lot.group = new THREE.Group(); scene.add(lot.group);
   const P = LOT.pts, T = 1100, s0 = delayMs;
-  lotLine(P[0], P[1], s0, T * 1.3);                   // 13,00 m — fundos (loja)
-  lotLine(P[1], P[2], s0 + T * 1.3, T * 1.6);         // 25,00 m — lateral
+  lotLine(P[0], P[1], s0, T * 1.3);                   // 13,00 m — frente da matrícula (loja)
+  lotLine(P[1], P[2], s0 + T * 1.3, T * 1.6);         // 21,85 m — lado esquerdo
   lotLine(P[2], P[3], s0 + T * 2.9, T * 1.1);         // 11,00 m — frente (entrada do condomínio)
-  lotLine(P[3], P[0], s0 + T * 4.0, T * 1.7);         // 25,00 m — lateral
+  lotLine(P[3], P[0], s0 + T * 4.0, T * 1.7);         // 25,07 m — lado direito
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], off = (m, n, d) => [m[0] + n[0] * d, .3, m[1] + n[1] * d];
   const nR = unit(P[1], P[2]), nRt = [nR[1], -nR[0]], nL = unit(P[3], P[0]), nLt = [-nL[1], nL[0]];
-  lotLabel('<b>13,00 m</b><span>fundos · loja</span>', off(mid(P[0], P[1]), NF, 1.8), s0 + T * .9, 'big');
-  lotLabel('<b>25,00 m</b><span>lateral</span>', off(mid(P[1], P[2]), nRt[0] > 0 ? nRt : [-nRt[0], -nRt[1]], 2.2), s0 + T * 2.2);
-  lotLabel('<b>11,00 m</b><span>frente · entrada do condomínio</span>', off(mid(P[2], P[3]), NB, 1.8), s0 + T * 3.4, 'big');
-  lotLabel('<b>25,00 m</b><span>lateral</span>', off(mid(P[3], P[0]), nLt[0] < 0 ? nLt : [-nLt[0], -nLt[1]], 2.2), s0 + T * 5.0);
+  lotLabel('<b>13,00 m</b><span>frente (matrícula) · loja</span>', off(mid(P[0], P[1]), NF, 1.8), s0 + T * .9, 'big');
+  lotLabel('<b>21,85 m</b><span>lado esquerdo</span>', off(mid(P[1], P[2]), nRt[0] > 0 ? nRt : [-nRt[0], -nRt[1]], 2.2), s0 + T * 2.2);
+  lotLabel('<b>11,00 m</b><span>fundos (matrícula) · entrada do condomínio</span>', off(mid(P[2], P[3]), NB, 1.8), s0 + T * 3.4, 'big');
+  lotLabel('<b>25,07 m</b><span>lado direito</span>', off(mid(P[3], P[0]), nLt[0] < 0 ? nLt : [-nLt[0], -nLt[1]], 2.2), s0 + T * 5.0);
   lotLabel(`<b>Área do terreno</b><span>${LOT.area.toFixed(2).replace('.', ',')} m²</span>`, [0, .3, 0], s0 + T * 6.4, 'area');
   lotLabel('RUA PADRE SABÓIA DE MEDEIROS', [FRONT[0] + NF[0] * 8, .1, FRONT[1] + NF[1] * 8], s0 + T * .9, 'street');
   lotLabel('RUA DO CONDOMÍNIO', [BACK[0] + NB[0] * 8, .1, BACK[1] + NB[1] * 8], s0 + T * 3.4, 'street');
@@ -518,7 +518,7 @@ function buildPresentation() {
   const fr = (n, lat, y) => A(atFront(n, lat, y)), bk = (n, lat, y) => A(atBack(n, lat, y));
   return [
     { d: 6, st: { view: 'fachada', floor: 'all' }, cam: move(fr(29, 11, 5.5), fr(-.5, 0, 6), fr(20, 4, 6.5), fr(-.5, 0, 6)), cap: 'VM Veículos · loja no térreo e 3 pavimentos · fachadas em granito preto e branco' },
-    { d: 8, st: { view: 'terreno', floor: 'all', lot: true }, cam: move([0, 68, .1], [0, 0, 0], [0, 54, .1], [0, 0, 0]), cap: 'Terreno: frente 11,00 m (entrada) × fundos 13,00 m (loja) · laterais 25,00 m' },
+    { d: 8, st: { view: 'terreno', floor: 'all', lot: true }, cam: move([0, 68, .1], [0, 0, 0], [0, 54, .1], [0, 0, 0]), cap: 'Terreno da matrícula: 13,00 m (loja) × 11,00 m (entrada) · lados 25,07 m e 21,85 m · 275 m²' },
     { d: 6, st: { view: 'entrada', floor: 'all' }, cam: orbit([BACK[0], 0, BACK[1]], 24, 5, 6, aN + .42, aN - .18, 6), cap: 'Entrada do condomínio pela frente de 11 m · sacadas dentro do lote' },
     { d: 7, st: { view: 'iso', floor: 'all' }, cam: orbit([0, 0, 0], 46, 24, 18, .55, 2.5, 5), cap: 'Laterais em tijolo à vista · sem janelas nas divisas · telhado de uma água' },
     { d: 8, st: { view: 'planta', floor: 1, plan: true }, cam: move([0, 36, .08], [0, y1, 0], [0, 31, 5], [0, y1, 0]), cap: '4 apartamentos por andar · cozinha junto à janela · cotas em todas as paredes',
