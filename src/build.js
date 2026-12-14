@@ -110,8 +110,14 @@ export function buildBuilding() {
   /** forro de gesso branco rebaixado (CEIL) + LED: spots embutidos em grade e fita de LED ao longo das bordas */
   function drywall(g, y0, poly, spots, strips = []) {
     ceilingPoly(g, poly, y0 + CEIL, M.ceilWhite);
-    for (const [x, z] of spots) { const d = cyl(g, x, y0 + CEIL - .012, z, .075, .024, M.led, 14); d.castShadow = false; }
-    for (const [ax, az, bx, bz] of strips) { const len = Math.hypot(bx - ax, bz - az); const m = box(g, (ax + bx) / 2, y0 + CEIL - .012, (az + bz) / 2, len, .024, .07, M.led, false); m.rotation.y = Math.atan2(-(bz - az), bx - ax); }
+    for (const [x, z] of spots) {                  // spots e fitas = planos voltados para BAIXO (invisíveis nas vistas de cima)
+      const geo = new THREE.CircleGeometry(.075, 14); geo.rotateX(Math.PI / 2);
+      const m = new THREE.Mesh(geo, M.led); m.position.set(x, y0 + CEIL - .003, z); m.userData.noAO = true; g.add(m);
+    }
+    for (const [ax, az, bx, bz] of strips) {
+      const len = Math.hypot(bx - ax, bz - az), geo = new THREE.PlaneGeometry(len, .07); geo.rotateX(Math.PI / 2);
+      const m = new THREE.Mesh(geo, M.led); m.position.set((ax + bx) / 2, y0 + CEIL - .003, (az + bz) / 2); m.rotation.y = Math.atan2(-(bz - az), bx - ax); m.userData.noAO = true; g.add(m);
+    }
   }
   const addRoom = (o) => rooms.push(o);
   const polyRoom = (name, floor, P, y, aptName, kind, extra = {}) => addRoom({ name, floor, ...pBox(P), y, aptName, kind, area: pArea(P), poly: P, ...extra });

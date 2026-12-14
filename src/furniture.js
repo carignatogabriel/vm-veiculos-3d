@@ -1,58 +1,146 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { M, COARSE } from './mats.js';
 import { box, cyl, sph } from './geo.js';
 
-/* Todos os móveis "olham" para +z e têm a origem no centro da base. */
+/* Todos os móveis "olham" para +z e têm a origem no centro da base.
+   Estética de família do Revit: formas limpas, cantos arredondados, proporções reais (sem textura pesada). */
+
+const rbCache = new Map();
+/** caixa de cantos arredondados (raio r); cast = projeta sombra */
+function rbox(g, x, y, z, sx, sy, sz, mat, r = .03, cast = true) {
+  r = Math.min(r, sx / 2 - .001, sy / 2 - .001, sz / 2 - .001);
+  const k = `${sx.toFixed(3)},${sy.toFixed(3)},${sz.toFixed(3)},${r.toFixed(3)}`;
+  let geo = rbCache.get(k);
+  if (!geo) { geo = new RoundedBoxGeometry(sx, sy, sz, COARSE ? 1 : 2, r); rbCache.set(k, geo); }
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; g.add(m); return m;
+}
+/** elipsoide (esfera achatada) para louças sanitárias */
+function ell(g, x, y, z, rx, ry, rz, mat) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, COARSE ? 14 : 24, COARSE ? 10 : 16), mat); m.scale.set(rx, ry, rz); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+const horiz = (m, axis = 'z') => { m.rotation[axis] = Math.PI / 2; return m; };
 
 export function bed() {
   const g = new THREE.Group();
-  box(g, 0, .17, 0, 1.5, .3, 2.0, M.furnWood);
-  box(g, 0, .38, .02, 1.42, .22, 1.94, M.fabWhite);
-  box(g, 0, .5, .45, 1.44, .1, 1.1, M.fabTerra);
-  box(g, -.36, .55, -.76, .5, .13, .32, M.cream); box(g, .36, .55, -.76, .5, .13, .32, M.cream);
-  box(g, 0, .6, -1.02, 1.56, 1.05, .08, M.furnWood);
+  box(g, 0, .09, 0, 1.5, .14, 1.98, M.black);                                    // base recuada (sombra)
+  rbox(g, 0, .26, 0, 1.58, .2, 2.04, M.furnWood, .02);                           // estrado
+  rbox(g, 0, .45, .02, 1.5, .22, 1.96, M.fabWhite, .07);                         // colchão
+  rbox(g, 0, .53, .35, 1.54, .1, 1.3, M.fabTerra, .045);                         // edredom
+  rbox(g, 0, .58, -.3, 1.5, .08, .24, M.cream, .035);                            // dobra do lençol
+  for (const sx of [-1, 1]) rbox(g, sx * .38, .63, -.76, .66, .15, .42, M.cream, .07);   // travesseiros
+  rbox(g, 0, .85, -1.05, 1.66, 1.0, .1, M.fabSage, .045);                        // cabeceira estofada
   return g;
 }
-export function nightstand() { const g = new THREE.Group(); box(g, 0, .25, 0, .42, .5, .4, M.furnWood); box(g, 0, .6, 0, .12, .2, .12, M.cream); cyl(g, 0, .74, 0, .09, .05, M.lamp, 12); return g; }
-export function wardrobe(w = 1.3) { const g = new THREE.Group(); box(g, 0, 1.0, 0, w, 2.0, .55, M.sage); box(g, 0, 1.0, .28, .02, 1.9, .01, M.black, false); return g; }
+export function nightstand() {
+  const g = new THREE.Group();
+  rbox(g, 0, .27, 0, .44, .5, .4, M.white, .018);
+  box(g, 0, .36, .201, .36, .01, .005, M.black, false); box(g, 0, .2, .201, .36, .01, .005, M.black, false);
+  rbox(g, 0, .5, .21, .1, .014, .014, M.steel, .005, false);
+  cyl(g, 0, .56, 0, .04, .12, M.black, 12); cyl(g, 0, .72, 0, .1, .2, M.cream, 16);
+  return g;
+}
+export function wardrobe(w = 1.3) {
+  const g = new THREE.Group();
+  rbox(g, 0, 1.03, 0, w, 2.06, .58, M.sage, .012);
+  box(g, 0, 1.03, .292, .008, 1.96, .004, M.black, false);
+  for (const sx of [-1, 1]) rbox(g, sx * .06, 1.0, .3, .014, .5, .014, M.steel, .005, false);
+  return g;
+}
 export function sofa(w = 2.0) {
   const g = new THREE.Group();
-  box(g, 0, .22, 0, w, .44, .9, M.sofa);
-  box(g, 0, .62, -.37, w, .52, .2, M.sofa);
-  box(g, -w / 2 + .1, .4, 0, .2, .42, .9, M.sofa); box(g, w / 2 - .1, .4, 0, .2, .42, .9, M.sofa);
-  box(g, -w / 4, .52, -.14, .55, .34, .12, M.fabTerra); box(g, w / 4, .52, -.14, .55, .34, .12, M.fabSage);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, sx * (w / 2 - .12), .05, sz * .34, .025, .1, M.black, 8);
+  rbox(g, 0, .22, 0, w, .24, .92, M.sofa, .05);                                  // base
+  const n = Math.max(2, Math.round((w - .4) / .62)), cw = (w - .4) / n;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + .2 + cw * (i + .5);
+    rbox(g, x, .42, .08, cw - .01, .16, .66, M.sofa, .06);                       // almofada do assento
+    const b = rbox(g, x, .68, -.3, cw - .01, .4, .22, M.sofa, .07); b.rotation.x = -.14;   // encosto
+  }
+  for (const sx of [-1, 1]) rbox(g, sx * (w / 2 - .1), .45, 0, .2, .46, .92, M.sofa, .07);   // braços
+  const p1 = rbox(g, -w / 4, .6, -.1, .4, .36, .12, M.fabTerra, .05); p1.rotation.set(-.2, .25, 0);
+  const p2 = rbox(g, w / 4, .6, -.1, .4, .36, .12, M.fabSage, .05); p2.rotation.set(-.2, -.2, 0);
   return g;
 }
-export function tvUnit(w = 1.4) { const g = new THREE.Group(); box(g, 0, .25, 0, w, .5, .38, M.furnWood); box(g, 0, .88, -.1, w * .72, .58, .04, M.black); return g; }
+export function tvUnit(w = 1.4) {
+  const g = new THREE.Group();
+  rbox(g, 0, .3, 0, w, .38, .38, M.white, .02);
+  box(g, 0, .3, .192, w - .06, .01, .004, M.black, false);
+  rbox(g, 0, 1.12, -.1, w * .72, .46, .035, M.black, .012);                      // TV
+  rbox(g, 0, .55, -.1, .3, .015, .16, M.black, .006);                            // base do televisor
+  cyl(g, 0, .72, -.1, .02, .34, M.black, 8);
+  return g;
+}
 export function table(w = 1.0, d = .8, chairs = true) {
   const g = new THREE.Group();
-  box(g, 0, .74, 0, w, .05, d, M.furnWood);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, sx * (w / 2 - .06), .36, sz * (d / 2 - .06), .06, .72, .06, M.black);
-  if (chairs) for (const sx of [-1, 1]) { box(g, sx * (w / 2 + .14), .24, 0, .4, .04, .4, M.cream); box(g, sx * (w / 2 + .3), .5, 0, .04, .5, .4, M.cream); box(g, sx * (w / 2 + .14), .12, 0, .05, .24, .05, M.black); }
+  rbox(g, 0, .74, 0, w, .04, d, M.white, .015);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, sx * (w / 2 - .06), .36, sz * (d / 2 - .06), .02, .72, M.steel, 8);
+  if (chairs) for (const sx of [-1, 1]) { rbox(g, sx * (w / 2 + .2), .45, 0, .4, .04, .4, M.cream, .02); rbox(g, sx * (w / 2 + .38), .7, 0, .04, .4, .4, M.cream, .02); for (const sz of [-1, 1]) cyl(g, sx * (w / 2 + .2), .22, sz * .17, .015, .44, M.black, 6); }
   return g;
 }
-export function coffeeTable() { const g = new THREE.Group(); box(g, 0, .38, 0, .9, .05, .55, M.furnWood); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, sx * .38, .18, sz * .22, .05, .36, .05, M.black); return g; }
+export function coffeeTable() {
+  const g = new THREE.Group();
+  rbox(g, 0, .4, 0, .9, .04, .55, M.white, .02);
+  rbox(g, 0, .14, 0, .8, .02, .45, M.furnWood, .008);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, sx * .4, .19, sz * .24, .016, .38, M.steel, 8);
+  return g;
+}
 export function kitchen(len = 1.5) {
   const g = new THREE.Group();
-  box(g, 0, .45, 0, len, .9, .6, M.sage);
-  box(g, 0, .92, 0, len + .02, .04, .64, M.white);
-  box(g, -len / 4, .94, 0, .42, .03, .36, M.steel);
-  for (const [x, z] of [[.18, -.12], [.18, .12], [.42, -.12], [.42, .12]]) cyl(g, x, .945, z, .07, .015, M.black, 16);
-  box(g, 0, 1.78, -.18, len, .7, .32, M.sage);
+  box(g, 0, .06, -.02, len - .04, .12, .52, M.black, false);                      // rodapé
+  rbox(g, 0, .49, 0, len, .76, .58, M.sage, .012);                               // gabinete
+  rbox(g, 0, .89, .01, len + .02, .04, .62, M.white, .012);                      // bancada
+  for (let i = 1; i < Math.round(len / .5); i++) box(g, -len / 2 + i * len / Math.round(len / .5), .49, .292, .006, .7, .004, M.black, false);
+  rbox(g, -len / 4, .905, .01, .44, .012, .36, M.steel, .006, false);            // cuba
+  cyl(g, -len / 4, 1.0, -.2, .016, .22, M.steel, 8); horiz(cyl(g, -len / 4, 1.1, -.12, .012, .16, M.steel, 8), 'x');   // torneira
+  rbox(g, len / 4, .912, .01, .5, .012, .44, M.black, .006, false);              // cooktop
+  for (const [x, z] of [[-.12, -.1], [-.12, .1], [.12, -.1], [.12, .1]]) cyl(g, len / 4 + x, .92, .01 + z, .06, .006, M.grey, 18);
+  rbox(g, 0, 1.78, -.13, len, .72, .34, M.sage, .012);                           // armário alto
+  for (let i = 1; i < Math.round(len / .5); i++) box(g, -len / 2 + i * len / Math.round(len / .5), 1.78, .043, .006, .66, .004, M.black, false);
   return g;
 }
-export function fridge() { const g = new THREE.Group(); box(g, 0, .85, 0, .62, 1.7, .64, M.steel); box(g, .22, 1.0, .33, .02, .5, .02, M.black, false); return g; }
+export function fridge() {
+  const g = new THREE.Group();
+  rbox(g, 0, .88, 0, .64, 1.76, .66, M.steel, .035);
+  box(g, 0, 1.15, .332, .6, .008, .004, M.black, false);                         // divisão freezer/geladeira
+  for (const y of [1.45, .82]) rbox(g, .24, y, .35, .02, .42, .03, M.grey, .01, false);
+  return g;
+}
 export function washer() {
   const g = new THREE.Group();
-  box(g, 0, .42, 0, .6, .84, .6, M.white);
-  const d = cyl(g, 0, .45, .31, .21, .04, M.grey, 20); d.rotation.x = Math.PI / 2;
+  rbox(g, 0, .43, 0, .6, .86, .6, M.white, .035);
+  horiz(cyl(g, 0, .42, .31, .21, .03, M.grey, 24), 'x'); horiz(cyl(g, 0, .42, .32, .16, .02, M.black, 24), 'x');
+  rbox(g, 0, .78, .31, .5, .08, .02, M.black, .01, false);
   return g;
 }
-export function tank() { const g = new THREE.Group(); box(g, 0, .42, 0, .55, .84, .55, M.white); box(g, 0, .86, 0, .55, .04, .55, M.steel); return g; }
-export function toilet() { const g = new THREE.Group(); box(g, 0, .2, 0, .38, .4, .5, M.white); box(g, 0, .55, -.28, .4, .35, .16, M.white); return g; }
-export function basin() { const g = new THREE.Group(); box(g, 0, .8, 0, .5, .1, .4, M.white); box(g, 0, .4, -.05, .12, .8, .12, M.white); box(g, 0, .92, -.12, .04, .12, .04, M.steel, false); return g; }
-export function shower(w = .8) { const g = new THREE.Group(); box(g, 0, .04, 0, w, .08, w, M.white); box(g, 0, 1.0, w / 2 - .02, w, 2.0, .03, M.glass, false); cyl(g, 0, 2.0, -w / 2 + .1, .08, .03, M.steel, 12); return g; }
-export function rug(w, d, mat) { const g = new THREE.Group(); box(g, 0, .01, 0, w, .02, d, mat, false); return g; }
+export function tank() { const g = new THREE.Group(); rbox(g, 0, .42, 0, .55, .84, .55, M.white, .04); rbox(g, 0, .86, 0, .55, .04, .55, M.steel, .015); return g; }
+export function toilet() {
+  const g = new THREE.Group();
+  cyl(g, 0, .14, .06, .1, .28, M.white, 16);                                     // pedestal
+  ell(g, 0, .38, .1, .2, .1, .3, M.white);                                       // bacia
+  ell(g, 0, .435, .1, .17, .02, .26, M.cream);                                   // assento
+  rbox(g, 0, .62, -.2, .38, .46, .17, M.white, .035);                            // caixa acoplada
+  rbox(g, 0, .87, -.2, .4, .03, .19, M.white, .012);
+  cyl(g, .12, .9, -.2, .018, .02, M.steel, 8);                                   // botão
+  return g;
+}
+export function basin() {
+  const g = new THREE.Group();
+  ell(g, 0, .84, 0, .27, .075, .2, M.white);                                     // cuba
+  rbox(g, 0, .74, -.12, .1, .16, .06, M.white, .02);                             // sifão/coluna
+  cyl(g, 0, .38, -.12, .05, .74, M.white, 14);
+  cyl(g, 0, .96, -.14, .014, .12, M.steel, 8); horiz(cyl(g, 0, 1.01, -.08, .011, .13, M.steel, 8), 'x').rotation.x = Math.PI / 2;
+  return g;
+}
+export function shower(w = .8) {
+  const g = new THREE.Group();
+  rbox(g, 0, .035, 0, w, .07, w, M.white, .02);
+  box(g, 0, 1.03, w / 2 - .02, w, 1.96, .015, M.glass, false);
+  rbox(g, 0, .04, w / 2 - .02, w, .035, .03, M.steel, .01, false);
+  cyl(g, 0, 2.0, -w / 2 + .1, .09, .02, M.steel, 20); cyl(g, 0, 1.55, -w / 2 + .03, .012, 1.0, M.steel, 8);
+  return g;
+}
+export function rug(w, d, mat) { const g = new THREE.Group(); rbox(g, 0, .012, 0, w, .024, d, mat, .01, false); return g; }
 /* ---------- vegetação: tronco com casca real + copa de cartões de folhas (alpha) ---------- */
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 let treeSeed = 7;
