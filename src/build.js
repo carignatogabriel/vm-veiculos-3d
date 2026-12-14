@@ -322,15 +322,36 @@ export function buildBuilding() {
       box(cab, 0, 1.72, .1, .5, .09, .17, kind, false);
       rectRoom(sd < 0 ? 'Medidor de água' : 'Medidor de energia', 0, xm - .4, xm + .4, zm - .4, zm + .4, 1.3, 'Entrada · recuo frontal', 'servico', { kindLabel: sd < 0 ? 'água' : 'energia' });
     }
-    // PORTÃO DE ENTRADA (só na entrada do condomínio, na divisa do lado de 11 m): 2 pilares + folha de ripas pretas, com LED
+    // PORTÃO DE ENTRADA moderno, de ponta a ponta do prédio, na divisa do lado de 11 m (só na entrada do condomínio):
+    // ripas horizontais pretas, pilares e viga em granito preto, portão social em madeira com LED e plinto de granito
     {
-      const zg = edgeZ(WORLD_LOT, 2, xc), gw = 1.4, th = Math.atan2(WORLD_LOT[2][1] - WORLD_LOT[3][1], WORLD_LOT[2][0] - WORLD_LOT[3][0]);
-      const G = new THREE.Group(); G.position.set(xc, 0, zg + .15); G.rotation.y = -th; g.add(G);
-      for (const sx of [-1, 1]) { box(G, sx * (gw / 2 + .12), 1.2, 0, .24, 2.4, .24, M.graniteBlack); box(G, sx * (gw / 2 + .12), 2.43, 0, .3, .06, .3, M.graniteBlack); const lm = box(G, sx * (gw / 2 + .12), 2.0, -.125, .1, .14, .02, M.led, false); lm.userData.noAO = true; }
-      box(G, 0, 2.05, 0, gw, .06, .06, M.dark); box(G, 0, .12, 0, gw, .06, .06, M.dark);
-      for (let i = 0; i < 11; i++) box(G, -gw / 2 + .08 + i * (gw - .16) / 10, 1.08, 0, .035, 1.9, .035, M.dark);
-      box(G, gw / 2 - .12, 1.05, -.06, .05, .22, .03, M.steel, false);                           // puxador
-      info.gate = { x: xc, z: zg + .15, w: gw, th };
+      const A = WORLD_LOT[3], Bp = WORLD_LOT[2], Lg = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]), th = Math.atan2(Bp[1] - A[1], Bp[0] - A[0]);
+      const G = new THREE.Group(); G.position.set(A[0], 0, A[1] + .12); G.rotation.y = -th; g.add(G);          // x local = ao longo da divisa
+      const tc = Math.min(Lg - 1.5, Math.max(1.5, (xc - A[0]) / (Bp[0] - A[0]) * Lg)), HG = 2.35, doorW = 1.3;
+      const post = (x, big = false) => { const w = big ? .34 : .22; box(G, x, HG / 2, 0, w, HG, w, M.graniteBlack); if (big) { const lm = box(G, x, HG - .3, -w / 2 - .01, .08, .24, .02, M.led, false); lm.userData.noAO = true; } };
+      const slats = (x0, x1) => {                                                                         // painel de ripas horizontais
+        const w = x1 - x0, xm = (x0 + x1) / 2;
+        box(G, xm, .1, 0, w, .2, .16, M.graniteBlack);                                                    // plinto
+        for (let y = .3; y < HG - .12; y += .15) box(G, xm, y, 0, w - .04, .085, .035, M.dark);
+        box(G, x0 + .02, HG / 2, 0, .04, HG, .06, M.dark); box(G, x1 - .02, HG / 2, 0, .04, HG, .06, M.dark);
+      };
+      post(.17, true); post(Lg - .17, true);
+      const segs = [[.34, tc - doorW / 2 - .11], [tc + doorW / 2 + .11, Lg - .34]];
+      for (const [x0, x1] of segs) {
+        const n = Math.max(1, Math.round((x1 - x0) / 3.2)), step = (x1 - x0) / n;
+        for (let i = 0; i < n; i++) { slats(x0 + i * step + (i ? .11 : 0), x0 + (i + 1) * step - (i < n - 1 ? .11 : 0)); if (i < n - 1) post(x0 + (i + 1) * step); }
+      }
+      post(tc - doorW / 2 - .11, true); post(tc + doorW / 2 + .11, true);
+      // portão social em madeira com puxador, fechadura digital e LED
+      box(G, tc, .1, 0, doorW, .2, .16, M.graniteBlack);
+      box(G, tc, (HG + .2) / 2, 0, doorW - .02, HG - .2, .05, M.woodStrip);
+      for (let y = .45; y < HG - .1; y += .3) box(G, tc, y, -.03, doorW - .02, .012, .012, M.dark, false);
+      box(G, tc + doorW / 2 - .16, 1.05, -.05, .035, .5, .035, M.steel, false); box(G, tc + doorW / 2 - .3, 1.3, -.04, .08, .16, .02, M.dark, false);
+      const lg = box(G, tc, HG - .06, -.04, doorW - .1, .03, .02, M.led, false); lg.userData.noAO = true;
+      // viga superior contínua e LED
+      box(G, Lg / 2, HG + .06, 0, Lg - .2, .12, .24, M.graniteBlack);
+      { const lm = box(G, Lg / 2, HG - .02, -.1, Lg - .6, .025, .02, M.led, false); lm.userData.noAO = true; }
+      info.gate = { a: [A[0], A[1] + .12], b: [Bp[0], Bp[1] + .12], th, len: Lg, tc, doorW };
     }
     setWallSink(null);
   }

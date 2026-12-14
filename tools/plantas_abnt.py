@@ -385,13 +385,14 @@ for w in D['dimWalls'][0]:
     draw_wall(ax, w)
 g_ = INFO.get('gate')
 if g_:
-    th = g_['th']; ux, uz = math.cos(th), math.sin(th)
-    for sx in (-1, 1):
-        cx_, cz_ = g_['x'] + sx * (g_['w'] / 2 + .12) * ux, g_['z'] + sx * (g_['w'] / 2 + .12) * uz
-        ax.add_patch(Rectangle(T((cx_ + .12, cz_ - .12)), .24, .24, fc=WALL, ec=INK, lw=.5, zorder=6))
-    a_, b_ = T((g_['x'] - g_['w'] / 2 * ux, g_['z'] - g_['w'] / 2 * uz)), T((g_['x'] + g_['w'] / 2 * ux, g_['z'] + g_['w'] / 2 * uz))
-    line(ax, a_, b_, lw=1.4, color='#222', z=6)
-    ax.text(*T((g_['x'], g_['z'] - .75)), 'PORTÃO DE ENTRADA 1,40 m', fontsize=4.6, ha='center', weight='bold', zorder=8)
+    A_, B_ = g_['a'], g_['b']; L_ = g_['len']; ux, uz = (B_[0] - A_[0]) / L_, (B_[1] - A_[1]) / L_
+    P_ = lambda t: (A_[0] + ux * t, A_[1] + uz * t)
+    line(ax, T(P_(0)), T(P_(L_)), lw=2.2, color='#1d1f23', z=6)
+    line(ax, T(P_(g_['tc'] - g_['doorW'] / 2)), T(P_(g_['tc'] + g_['doorW'] / 2)), lw=2.6, color='#a8764a', z=7)
+    for t_ in (0.17, L_ - .17):
+        px, pz = P_(t_); ax.add_patch(Rectangle(T((px + .17, pz - .17)), .34, .34, fc=WALL, ec=INK, lw=.5, zorder=8))
+    mx_, mz_ = P_(L_ * .25)
+    ax.text(*T((mx_, mz_ - .95)), 'PORTÃO MODERNO · 11,00 m, DE PONTA A PONTA', fontsize=4.8, ha='center', weight='bold', zorder=8, rotation=-math.degrees(g_['th']) * -1 if False else 0)
 ax.text(*T((0, zB - 1.7)), 'ENTRADA DO CONDOMÍNIO · NÍVEL 0,00', fontsize=5.4, ha='center', weight='bold')
 notes(s, 235, 270, [('NOTAS', True), (f'• 6 apartamentos por pavimento, {f2(UL)} m² (lado esq.) e {f2(UR)} m² (lado dir.) ÚTEIS cada, o máximo que cabe.', False),
                     ('• Larguras livres: ' + ' · '.join(f2(r['w']) for r in rowsS[-1] + rowsS[1]) + ' m (todas ≥ 4,00 m).', False),
@@ -501,7 +502,7 @@ notes(s, 32, 278 - 4.8 * (len(rows) + 2), [('ESPECIFICAÇÕES (conforme modelo 3
                                            ('• Forro: gesso (drywall) branco rebaixado, pé-direito acabado 2,70 m, iluminação LED embutida; LED também no teto das sacadas e nas fachadas.', False),
                                            ('• Pé-direito 3,00 m entre pisos (laje de 15 cm). Sacadas de 0,70 m, dentro do lote, guarda-corpo de vidro.', False),
                                            ('• Portas 0,72 × 2,10 m; janelas de cozinha e quarto 1,20 × 1,00 m; janelas dos banheiros maxim-ar 0,60 × 0,60 m.', False),
-                                           ('• Portão de entrada (1,40 m) só na entrada do condomínio; sem muros laterais. Recuo frontal de 1,00 m com medidores de água e energia em painéis nas divisas laterais.', False),
+                                           ('• Portão moderno de ponta a ponta (11,00 m, ripas pretas e portão social em madeira) só na entrada do condomínio; sem muros laterais. Recuo frontal de 1,00 m com medidores de água e energia em painéis nas divisas laterais.', False),
                                            ('• Pisos: porcelanato polido em apartamentos, corredores e sacadas; banheiros em cerâmica. Escada do condomínio: granito preto absoluto.', False),
                                            ('• Cobertura: telhado de uma água em telha de zinco preta; 3 churrasqueiras, pia e 3 banheiros.', False),
                                            ('• Quadro de esquadrias e acabamentos extraídos do modelo 3D; não confirmados em projeto executivo.', False)], fs=6.2)
