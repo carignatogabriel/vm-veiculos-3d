@@ -391,8 +391,10 @@ if g_:
     line(ax, T(P_(g_['tc'] - g_['doorW'] / 2)), T(P_(g_['tc'] + g_['doorW'] / 2)), lw=2.6, color='#a8764a', z=7)
     for t_ in (0.17, L_ - .17):
         px, pz = P_(t_); ax.add_patch(Rectangle(T((px + .17, pz - .17)), .34, .34, fc=WALL, ec=INK, lw=.5, zorder=8))
+    for sa, sb in g_.get('sides', []):
+        line(ax, T(sa), T(sb), lw=1.1, color='#2f8fbf', z=6)
     mx_, mz_ = P_(L_ * .25)
-    ax.text(*T((mx_, mz_ - .95)), 'PORTÃO MODERNO · 11,00 m, DE PONTA A PONTA', fontsize=4.8, ha='center', weight='bold', zorder=8, rotation=-math.degrees(g_['th']) * -1 if False else 0)
+    ax.text(*T((mx_, mz_ - .95)), 'PORTÃO MODERNO · 11,00 m + CERCA ELÉTRICA · LATERAIS EM VIDRO', fontsize=4.8, ha='center', weight='bold', zorder=8, rotation=-math.degrees(g_['th']) * -1 if False else 0)
 ax.text(*T((0, zB - 1.7)), 'ENTRADA DO CONDOMÍNIO · NÍVEL 0,00', fontsize=5.4, ha='center', weight='bold')
 notes(s, 235, 270, [('NOTAS', True), (f'• 6 apartamentos por pavimento, {f2(UL)} m² (lado esq.) e {f2(UR)} m² (lado dir.) ÚTEIS cada, o máximo que cabe.', False),
                     ('• Larguras livres: ' + ' · '.join(f2(r['w']) for r in rowsS[-1] + rowsS[1]) + ' m (todas ≥ 4,00 m).', False),
@@ -502,7 +504,7 @@ notes(s, 32, 278 - 4.8 * (len(rows) + 2), [('ESPECIFICAÇÕES (conforme modelo 3
                                            ('• Forro: gesso (drywall) branco rebaixado, pé-direito acabado 2,70 m, iluminação LED embutida; LED também no teto das sacadas e nas fachadas.', False),
                                            ('• Pé-direito 3,00 m entre pisos (laje de 15 cm). Sacadas de 0,70 m, dentro do lote, guarda-corpo de vidro.', False),
                                            ('• Portas 0,72 × 2,10 m; janelas de cozinha e quarto 1,20 × 1,00 m; janelas dos banheiros maxim-ar 0,60 × 0,60 m.', False),
-                                           ('• Portão moderno de ponta a ponta (11,00 m, ripas pretas e portão social em madeira) só na entrada do condomínio; sem muros laterais. Recuo frontal de 1,00 m com medidores de água e energia em painéis nas divisas laterais.', False),
+                                           ('• Portão moderno de ponta a ponta (11,00 m, ripas pretas e portão social em madeira) com cerca elétrica sobre o portão e laterais fechadas em vidro; só na entrada do condomínio, sem muros. Recuo frontal de 1,00 m com medidores de água e energia em painéis nas divisas laterais.', False),
                                            ('• Pisos: porcelanato polido em apartamentos, corredores e sacadas; banheiros em cerâmica. Escada do condomínio: granito preto absoluto.', False),
                                            ('• Cobertura: telhado de uma água em telha de zinco preta; 3 churrasqueiras, pia e 3 banheiros.', False),
                                            ('• Quadro de esquadrias e acabamentos extraídos do modelo 3D; não confirmados em projeto executivo.', False)], fs=6.2)

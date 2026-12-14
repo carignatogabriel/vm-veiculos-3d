@@ -70,6 +70,7 @@ export const getInfo = () => info;
 let info = {};
 const f2 = (n) => n.toFixed(2).replace('.', ',');
 const matLabelWater = new THREE.MeshStandardMaterial({ color: '#2a72d6', roughness: .5 });
+const matSignYellow = new THREE.MeshStandardMaterial({ color: '#f2c200', roughness: .5 });
 const matLabelEnergy = new THREE.MeshStandardMaterial({ color: '#e6b422', roughness: .5 });
 
 /* ---------- geometria 2D auxiliar ---------- */
@@ -351,7 +352,23 @@ export function buildBuilding() {
       // viga superior contínua e LED
       box(G, Lg / 2, HG + .06, 0, Lg - .2, .12, .24, M.graniteBlack);
       { const lm = box(G, Lg / 2, HG - .02, -.1, Lg - .6, .025, .02, M.led, false); lm.userData.noAO = true; }
-      info.gate = { a: [A[0], A[1] + .12], b: [Bp[0], Bp[1] + .12], th, len: Lg, tc, doorW };
+      // CERCA ELÉTRICA em cima do portão, de ponta a ponta: hastes isoladas, 5 fios e placas de aviso
+      { const yb = HG + .12, fl = Lg - .5, nP = Math.round(fl / 1.0);
+        for (let i = 0; i <= nP; i++) { const x = .25 + i * fl / nP; box(G, x, yb + .21, 0, .03, .42, .03, M.dark, false); for (let k = 0; k < 5; k++) cyl(G, x, yb + .06 + k * .075, -.02, .014, .03, M.white, 8).rotation.x = Math.PI / 2; }
+        for (let k = 0; k < 5; k++) box(G, Lg / 2, yb + .06 + k * .075, -.045, fl, .006, .006, M.steel, false);
+        for (const x of [Lg * .2, Lg * .5, Lg * .8]) { box(G, x, yb + .2, -.07, .34, .17, .01, matSignYellow, false); } }
+      // vedação lateral em VIDRO (dos dois lados do portão até a fachada do prédio), com montantes e corrimão pretos
+      const glassSides = [];
+      for (const sd of [-1, 1]) {
+        const ex = sd < 0 ? (z) => edgeX(WORLD_LOT, 3, z) : (z) => edgeX(WORLD_LOT, 1, z), inx = sd < 0 ? .08 : -.08, c0 = sd < 0 ? WORLD_LOT[3] : WORLD_LOT[2];
+        const a = [c0[0] + inx, c0[1] + .12], b = [ex(zB) + inx, zB], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
+        wall(g, a, b, { t: .03, y0: 0, h: 2.0, mat: M.glass, dim: false });
+        wall(g, a, b, { t: .07, y0: 2.0, h: .06, mat: M.dark, dim: false }); wall(g, a, b, { t: .07, y0: 0, h: .08, mat: M.dark, dim: false });
+        const n = Math.max(1, Math.round(len / 1.6));
+        for (let i = 0; i <= n; i++) box(g, a[0] + ux * len * i / n, 1.0, a[1] + uz * len * i / n, .06, 2.06, .06, M.dark);
+        glassSides.push([a, b]);
+      }
+      info.gate = { a: [A[0], A[1] + .12], b: [Bp[0], Bp[1] + .12], th, len: Lg, tc, doorW, sides: glassSides };
     }
     setWallSink(null);
   }
